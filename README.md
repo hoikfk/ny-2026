@@ -1,7 +1,8 @@
 # Новогодняя страничка для гостей
 
-Одностраничный сайт: гости читают три задания, записывают своё блюдо и предпочтения по еде,
-видят ответы друг друга и вытягивают тайное правило для презентации про свой год.
+Одностраничный сайт: гости читают задания, записывают своё блюдо, предпочтения по еде,
+кальяну и напиткам, видят ответы друг друга и вытягивают тайное правило для презентации
+про свой год.
 
 Без регистрации: открыл ссылку — отметился.
 
@@ -50,27 +51,39 @@
 `Access-Control-Allow-Origin` выдаётся только для `https://hoikfk.github.io` и localhost.
 
 ```
-POST /person        {token?, name, dish, onsite, prefs,
-                     hookah, hookahFlavors, booze, boozePrefs, extra}
+POST /person        {token?, name, dish, onsite, wants, avoids,
+                     hookah, hookahFlavors, drinks, booze, boozePrefs, extra}
                                                         -> {token, person}
 POST /me            {token}                             -> {person|null, ruleId|null}
-GET  /board                                             -> {people:[...], extraCount}
+GET  /board                                             -> {people:[person, …]}
 POST /person/remove {token}                             -> {ok:true}
 POST /rule/draw     {token}                             -> {ruleId} | {error:"no_person"}
 ```
 
-`person` в `/me` и `/person` содержит `extra`; в `/board` этого поля нет — вместо него
-общий `extraCount`.
+`person` — одинаковой формы везде:
 
-## Почему «extra» не показывается пофамильно
-
-Страница открыта всем, у кого есть ссылка. Отметка «кое-что поинтереснее» рядом с именем
-на публичной странице — лишний риск для гостя, поэтому `/board` её не отдаёт вообще:
-наружу уходит только количество. Имена смотрит хозяин прямо в базе:
-
-```bash
-npx wrangler d1 execute ny-2026 --remote --command "SELECT name FROM people WHERE extra = 1"
 ```
+{id, name, dish, onsite, wants, avoids,
+ hookah, hookahFlavors, drinks, booze, boozePrefs, extra, hasRule}
+```
+
+`token` и `ruleId` в `person` не входят никогда: `ruleId` отдаётся отдельным полем только
+в `/me` и `/rule/draw` по собственному токену.
+
+### Поля
+
+| Поле | Что это |
+|---|---|
+| `dish` | блюдо, которое гость принесёт на общий стол |
+| `onsite` | везти сложно, приготовит на месте |
+| `wants` / `avoids` | два столбика предпочтений: «хочу» и «точно не хочу» |
+| `hookah` / `hookahFlavors` | будет ли курить и какие вкусы (словами: цитрусовый, морозный…) |
+| `drinks` | что будет пить вообще — сок, компот, лимонад |
+| `booze` / `boozePrefs` | отдельно алкоголь, внутри раздела «напитки» |
+| `extra` | «кое-что поинтереснее»; видно всем, кто откроет страницу |
+
+Страница закрыта от поисковиков (`noindex, nofollow`) и доступна только по ссылке, но
+это не секретность: любой, у кого есть ссылка, видит весь список целиком, `extra` включая.
 
 ## Деплой
 
@@ -92,13 +105,28 @@ npx wrangler d1 execute ny-2026 --remote --file=seed.sql   # сгенериро�
 ```
 
 `id` правил в `secret-rules.json` менять нельзя — они хранятся в базе как ключи выданных
-правил. Добавлять новые правила можно: допиши их в json, перегенерируй `seed.sql` и залей
-новые слоты.
+правил, а `rule_slots` нельзя пересоздавать после начала раздачи. Добавлять новые правила
+можно: допиши их в json, перегенерируй `seed.sql` и залей новые слоты.
 
 ## Что где смотреть
 
 ```bash
 cd worker
 npx wrangler tail                                        # живые логи API
-npx wrangler d1 execute ny-2026 --remote --command "SELECT name, dish, onsite, prefs FROM people ORDER BY created_at"
+npx wrangler d1 execute ny-2026 --remote --command "SELECT name, dish, onsite, wants, avoids FROM people ORDER BY created_at"
+npx wrangler d1 execute ny-2026 --remote --command "SELECT name, hookah_flavors, drinks, booze_prefs, extra FROM people ORDER BY created_at"
 ```
+
+## Дизайн
+
+Направление согласовано заранее и не меняется: тёплый тёмно-фиолетовый с золотом,
+`Golos Text` для интерфейса и `Caveat` для рукописных акцентов (заголовок, название
+правила, подпись в подвале). Правила, которых держится вёрстка:
+
+- золото только там, где нужен акцент: заголовок, дедлайн, главная кнопка, карточка правила;
+- интерлиньяж 1.62 — кириллица плотнее латиницы и требует больше воздуха;
+- разрядка строчной кириллицы не используется (типографская ошибка в русском);
+- анимаций «на появление» нет: движение только в ответ на действие, и то под
+  `prefers-reduced-motion`;
+- единственное украшение — гирлянда в шапке;
+- падежи числительных через `Intl.PluralRules`, не самодельной таблицей.

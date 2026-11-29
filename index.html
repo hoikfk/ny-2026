@@ -2,261 +2,426 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#150e29">
+<meta name="description" content="Страничка для своих: что приготовить, что любишь и чего точно не надо.">
 <title>Новый год — страничка для своих</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.92em' font-size='92'>🎄</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Golos+Text:wght@400;500;600;700&display=swap&subset=cyrillic,cyrillic-ext,latin,latin-ext" rel="stylesheet">
 <style>
+  /* ===================================================================
+     Палитра и шрифты согласованы заранее: тёплый тёмно-фиолетовый с
+     золотом, Golos Text + Caveat. Здесь только калибровка — глубина
+     фона, контраст текста, единая шкала размеров и отступов.
+
+     Золото — привилегия: заголовок, дедлайн, главная кнопка, карточка
+     правила. Больше нигде, иначе перестаёт читаться как акцент.
+     =================================================================== */
   :root{
-    --bg:#1a1230; --bg2:#241640; --card:#2b1d4d; --card2:#33245a; --line:#452f73;
-    --ink:#f4eefb; --muted:#c3b6de; --gold:#ffcf6b; --gold-soft:#ffe3a6;
-    --pink:#ff9bb3; --green:#8fe3b0; --accent:#b89bff;
+    color-scheme: dark;
+
+    --night:#150e29; --night-2:#1e1440;
+    --card:#261a4a;  --card-2:#2e2058;
+    --line:#44306e;  --line-soft:#38275c;
+    --ink:#f6f2fb;   --muted:#c6b9e2;
+    --gold:#ffc85c;  --gold-lt:#ffe2a8;
+    --rose:#ff9eb8;  --mint:#8ce5b1;  --violet:#bba3ff;
+
+    /* шкала отступов */
+    --s1:6px; --s2:10px; --s3:14px; --s4:18px; --s5:26px; --s6:38px;
+    --r-sm:11px; --r-md:14px; --r-lg:20px;
+
+    --col:680px;
   }
   *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
   html,body{margin:0}
   body{
-    font-family:'Golos Text',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    font-family:'Golos Text',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    font-size:16px;
+    /* Строчные в кириллице выше и плотнее латиницы — интерлиньяж крупнее */
+    line-height:1.62;
     color:var(--ink);
     background:
-      radial-gradient(900px 500px at 80% -10%, rgba(255,207,107,.14), transparent 60%),
-      radial-gradient(700px 500px at 0% 0%, rgba(184,155,255,.16), transparent 55%),
-      linear-gradient(160deg,var(--bg),var(--bg2));
-    background-attachment:fixed; line-height:1.55; min-height:100vh;
+      radial-gradient(820px 460px at 82% -8%, rgba(255,200,92,.13), transparent 62%),
+      radial-gradient(680px 480px at -5% 2%, rgba(187,163,255,.15), transparent 58%),
+      linear-gradient(162deg,var(--night),var(--night-2));
+    background-attachment:fixed;
+    min-height:100vh;
     -webkit-font-smoothing:antialiased;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:rgba(255,200,92,.18);
   }
-  .wrap{max-width:720px;margin:0 auto;padding:28px 18px 80px}
-  .lights{
-    height:14px;margin:-6px -18px 22px;
-    background-image:repeating-linear-gradient(90deg,var(--gold) 0 7px,transparent 7px 26px),
-      repeating-linear-gradient(90deg,var(--pink) 13px 20px,transparent 20px 52px);
-    opacity:.85;filter:drop-shadow(0 2px 6px rgba(255,207,107,.4));border-radius:0 0 10px 10px;
+  .wrap{
+    max-width:var(--col); margin:0 auto;
+    padding:calc(var(--s3) + env(safe-area-inset-top)) calc(var(--s4) + env(safe-area-inset-right))
+            calc(72px + env(safe-area-inset-bottom)) calc(var(--s4) + env(safe-area-inset-left));
   }
-  header.hero{text-align:center;padding:6px 0 18px}
-  .hero .snow{font-size:30px;letter-spacing:6px;opacity:.9}
-  h1{font-family:'Caveat',cursive;font-weight:700;font-size:clamp(42px,9vw,68px);line-height:1;
-     margin:8px 0 6px;color:var(--gold-soft);text-shadow:0 2px 18px rgba(255,207,107,.25)}
-  .hero p{color:var(--muted);font-size:17px;margin:4px auto 0;max-width:30em}
-  .deadline{display:flex;align-items:center;gap:12px;justify-content:center;
-    background:linear-gradient(135deg,rgba(255,207,107,.16),rgba(255,155,179,.12));
-    border:1px solid rgba(255,207,107,.4);color:var(--gold-soft);
-    padding:12px 16px;border-radius:16px;margin:22px 0 28px;font-weight:600;text-align:center}
-  .deadline b{color:#fff}
-  h2{font-size:21px;margin:34px 0 14px;display:flex;align-items:center;gap:10px}
-  h2 .em{font-size:24px}
-  .tasks{display:grid;gap:14px}
-  .task{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
-    border-radius:18px;padding:18px 18px 16px;position:relative;overflow:hidden}
-  .task .n{position:absolute;right:14px;top:8px;font-family:'Caveat',cursive;font-size:46px;
-    color:rgba(184,155,255,.22);font-weight:700}
-  .task h3{margin:0 0 6px;font-size:18px}
-  .task p{margin:0;color:var(--muted);font-size:15px}
-  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
-    border-radius:18px;padding:18px}
-  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-weight:600}
-  label:first-child{margin-top:0}
-  input[type=text],textarea{width:100%;background:rgba(14,9,28,.5);border:1px solid var(--line);
-    color:var(--ink);border-radius:12px;padding:11px 13px;font:inherit;font-size:15px;
-    transition:border-color .15s,box-shadow .15s}
-  input[type=text]:focus,textarea:focus{outline:none;border-color:var(--gold);
-    box-shadow:0 0 0 3px rgba(255,207,107,.18)}
-  textarea{min-height:74px;resize:vertical}
-  .check{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px;cursor:pointer}
-  .check input{width:20px;height:20px;accent-color:var(--gold);cursor:pointer}
-  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
-  button{font:inherit;font-weight:700;font-size:15px;cursor:pointer;border:none;border-radius:12px;
-    padding:11px 20px;color:#2a1a04;background:linear-gradient(135deg,var(--gold),var(--gold-soft));
-    box-shadow:0 6px 18px rgba(255,207,107,.25);transition:transform .08s,filter .15s}
-  button:hover{filter:brightness(1.04)}
+
+  /* ---------- гирлянда: единственное украшение на странице ---------- */
+  .lights{position:relative;height:24px;margin:0 0 var(--s4)}
+  .lights::before{                 /* провод */
+    content:"";position:absolute;inset:7px 0 auto;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,transparent,var(--line) 7%,var(--line) 93%,transparent);
+  }
+  .lights::after{                  /* лампочки, плитка 96px */
+    content:"";position:absolute;inset:4px 0 auto;height:18px;
+    background-image:
+      radial-gradient(circle at 10px 11px,var(--gold)   0 3.4px,transparent 4px),
+      radial-gradient(circle at 34px 11px,var(--rose)   0 3.4px,transparent 4px),
+      radial-gradient(circle at 58px 11px,var(--mint)   0 3.4px,transparent 4px),
+      radial-gradient(circle at 82px 11px,var(--violet) 0 3.4px,transparent 4px);
+    background-size:96px 18px;background-repeat:repeat-x;
+    filter:drop-shadow(0 0 5px rgba(255,200,92,.4));
+  }
+
+  /* ----------------------------- шапка ----------------------------- */
+  header.hero{text-align:center;padding:var(--s1) 0 var(--s4)}
+  h1{
+    font-family:'Caveat',cursive;font-weight:700;
+    font-size:clamp(42px,11vw,64px);line-height:1.04;
+    margin:0 0 var(--s2);color:var(--gold-lt);
+    text-shadow:0 2px 20px rgba(255,200,92,.22);
+    text-wrap:balance;
+  }
+  .hero p{color:var(--muted);margin:0 auto;max-width:34ch;text-wrap:pretty}
+
+  /* --------------------------- где и когда --------------------------- */
+  .when{
+    display:grid;gap:var(--s2);
+    background:linear-gradient(180deg,var(--card),var(--card-2));
+    border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:var(--s4);margin:0 0 var(--s3);
+  }
+  .when .r{display:flex;gap:12px;align-items:baseline}
+  .when .r .k{flex:none;width:24px;text-align:center;font-size:17px;line-height:1.4}
+  .when .r .v{min-width:0;overflow-wrap:anywhere}
+  .when .r .v b{color:#fff;font-weight:600}
+  .when a{color:var(--gold-lt);text-decoration-color:rgba(255,226,168,.45);text-underline-offset:4px}
+  .when a:hover{color:var(--gold);text-decoration-color:currentColor}
+  .when .early{border-top:1px dashed var(--line-soft);padding-top:var(--s2);color:var(--muted)}
+  .when .early .v{font-size:15px}
+  .when .note{margin:0;color:var(--muted);font-size:15px}
+
+  .deadline{
+    display:flex;gap:11px;align-items:baseline;
+    border-left:3px solid var(--gold);background:rgba(255,200,92,.07);
+    border-radius:0 var(--r-sm) var(--r-sm) 0;
+    padding:var(--s2) var(--s3);margin:0 0 var(--s6);
+    font-size:15px;color:var(--gold-lt);
+  }
+  .deadline b{color:#fff;font-weight:600}
+  .deadline .k{flex:none}
+
+  /* ----------------------------- секции ----------------------------- */
+  h2{
+    font-size:clamp(20px,4.6vw,24px);font-weight:600;line-height:1.2;
+    margin:var(--s6) 0 var(--s3);display:flex;align-items:center;gap:10px;text-wrap:balance;
+  }
+  h2 .em{font-size:1.05em;flex:none}
+
+  .tasks{display:grid;gap:var(--s3);grid-template-columns:repeat(auto-fit,minmax(228px,1fr))}
+  .task{
+    background:linear-gradient(180deg,var(--card),var(--card-2));
+    border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:var(--s4) var(--s4) var(--s3);position:relative;overflow:hidden;
+  }
+  .task .n{
+    position:absolute;right:13px;top:2px;font-family:'Caveat',cursive;font-weight:700;
+    font-size:44px;line-height:1;color:rgba(187,163,255,.2);
+  }
+  .task h3{margin:0 0 var(--s1);font-size:17px;font-weight:600;line-height:1.3;padding-right:30px;text-wrap:balance}
+  .task p{margin:0;color:var(--muted);font-size:15px;text-wrap:pretty}
+
+  .card{
+    background:linear-gradient(180deg,var(--card),var(--card-2));
+    border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s4);
+  }
+
+  /* ------------------------------ форма ------------------------------ */
+  .f{margin-top:var(--s3)}
+  .f:first-child{margin-top:0}
+  .f > label,.leg{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 var(--s1)}
+  .leg{margin-top:var(--s5);color:var(--ink);font-size:15px}
+  .f .note{font-size:13px;color:var(--muted);margin:5px 0 0}
+
+  input[type=text],textarea{
+    width:100%;background:rgba(12,7,25,.52);border:1px solid var(--line);
+    color:var(--ink);border-radius:var(--r-md);padding:11px 13px;
+    font:inherit;font-size:16px;line-height:1.5;
+    transition:border-color .15s ease,box-shadow .15s ease;
+  }
+  input[type=text]::placeholder,textarea::placeholder{color:rgba(198,185,226,.52)}
+  input[type=text]:focus-visible,textarea:focus-visible{
+    outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,200,92,.2);
+  }
+  input[aria-invalid=true]{border-color:var(--rose)}
+  textarea{min-height:76px;resize:vertical}
+  .err{color:var(--rose);font-size:13px;font-weight:600;margin:5px 0 0}
+
+  .grid2{display:grid;gap:var(--s3)}
+  @media (min-width:520px){ .grid2{grid-template-columns:1fr 1fr;gap:var(--s3)} }
+
+  .check{display:flex;align-items:flex-start;gap:11px;margin-top:var(--s3);cursor:pointer;font-size:15px}
+  .check input{flex:none;width:21px;height:21px;margin:1px 0 0;accent-color:var(--gold);cursor:pointer}
+  .check input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  .sub{margin-top:var(--s2);padding-left:var(--s3);border-left:2px solid var(--line-soft)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 var(--s2)}
+  .chip{
+    font:inherit;font-size:13px;font-weight:500;cursor:pointer;
+    padding:5px 11px;border-radius:999px;color:var(--muted);
+    background:rgba(12,7,25,.4);border:1px solid var(--line);box-shadow:none;
+    transition:color .14s ease,border-color .14s ease,background-color .14s ease;
+  }
+  .chip:hover{color:var(--ink);border-color:var(--violet)}
+  .chip[aria-pressed=true]{
+    color:var(--night);background:var(--gold-lt);border-color:var(--gold-lt);font-weight:600;
+  }
+
+  .extra-check{margin-top:var(--s5);padding-top:var(--s4);border-top:1px dashed var(--line-soft)}
+
+  button{
+    font:inherit;font-weight:700;font-size:16px;cursor:pointer;border:none;
+    border-radius:var(--r-md);padding:11px 22px;color:#2c1c05;
+    background:linear-gradient(135deg,var(--gold),var(--gold-lt));
+    box-shadow:0 6px 18px rgba(255,200,92,.22);
+    transition:transform .08s ease,filter .15s ease;
+  }
+  button:hover{filter:brightness(1.05)}
   button:active{transform:translateY(1px)}
+  button:focus-visible{outline:2px solid var(--gold-lt);outline-offset:3px}
   button[disabled]{opacity:.55;cursor:default;filter:grayscale(.3)}
-  button.ghost{background:transparent;color:var(--muted);box-shadow:none;border:1px solid var(--line);font-weight:600}
+  button.ghost{
+    background:transparent;color:var(--muted);box-shadow:none;
+    border:1px solid var(--line);font-weight:600;
+  }
+  button.ghost:hover{color:var(--ink);border-color:var(--violet);filter:none}
+  .row{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s4);align-items:center}
+  .mini{display:flex;gap:8px;margin-top:var(--s2);flex-wrap:wrap}
+  .mini button{padding:7px 14px;font-size:14px}
   .hint{font-size:13px;color:var(--muted)}
-  ul.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-  .item{background:rgba(14,9,28,.35);border:1px solid var(--line);border-radius:14px;
-    padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
-  .item .who{font-weight:700;min-width:0}
+
+  /* ------------------------------ списки ------------------------------ */
+  ul.list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
+  .item{
+    background:rgba(12,7,25,.34);border:1px solid var(--line-soft);
+    border-radius:var(--r-md);padding:12px var(--s3);
+    display:flex;gap:12px;align-items:flex-start;
+  }
+  .item .who{font-weight:700;min-width:0;overflow-wrap:anywhere}
   .item .body{flex:1;min-width:0}
-  .item .pref{color:var(--muted);white-space:pre-wrap;word-wrap:break-word}
-  .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;
-    background:rgba(143,227,176,.18);color:var(--green);border:1px solid rgba(143,227,176,.4);margin-left:8px}
-  .pill.lock{background:rgba(184,155,255,.18);color:var(--accent);border-color:rgba(184,155,255,.4)}
-  .mine-tag{font-size:12px;color:var(--gold);font-weight:700;margin-left:8px}
-  .empty{color:var(--muted);font-size:15px;font-style:italic;padding:4px 2px}
-  .mini{display:flex;gap:8px;margin-top:8px}
-  .mini button{padding:6px 12px;font-size:13px}
-  .count{font-size:13px;color:var(--muted);margin:2px 0 12px}
-  /* тайное правило */
-  .rule-card{background:linear-gradient(145deg,rgba(255,207,107,.14),rgba(184,155,255,.12));
-    border:1px solid rgba(255,207,107,.45);border-radius:18px;padding:20px;position:relative}
-  .rule-card .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--gold);font-weight:700}
-  .rule-card h3{font-family:'Caveat',cursive;font-size:34px;margin:4px 0 10px;color:var(--gold-soft)}
-  .rule-card .task-text{font-size:16px;margin:0 0 12px}
-  .rule-card .tip{font-size:14px;color:var(--muted);border-top:1px dashed rgba(255,207,107,.35);padding-top:10px}
-  .secret-warn{font-size:13px;color:var(--pink);margin-top:12px;font-weight:600}
-  .draw-box{text-align:center;padding:10px 0}
-  .draw-box .dice{font-size:46px;display:block;margin-bottom:6px}
-  .mylink{margin-top:14px;font-size:13px;color:var(--muted);word-break:break-all;
-    background:rgba(14,9,28,.4);border:1px solid var(--line);border-radius:10px;padding:10px}
-  footer{text-align:center;color:var(--muted);margin-top:46px;font-size:15px}
-  footer .big{font-family:'Caveat',cursive;font-size:30px;color:var(--gold-soft);display:block;margin-bottom:2px}
-  /* где и когда */
-  .when{display:grid;gap:9px;background:linear-gradient(180deg,var(--card),var(--card2));
-    border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 28px}
-  .when .r{display:flex;gap:11px;align-items:baseline;font-size:15px}
-  .when .r .k{font-size:18px;flex:none;width:22px;text-align:center}
-  .when .r .v{min-width:0;word-wrap:break-word}
-  .when .r .v b{color:#fff}
-  .when .note{color:var(--muted);font-size:14px;margin:0}
-  .when a{color:var(--gold-soft);text-decoration:underline;text-underline-offset:3px}
-  .when a:hover{color:var(--gold)}
-  .when .early{border-top:1px dashed var(--line);padding-top:9px;color:var(--muted)}
-  .when .early .v{font-size:14px}
-  .sub{margin-top:2px;padding-left:30px;border-left:2px solid var(--line)}
-  .sub label{margin-top:8px}
-  .extra-check{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
-  .countdown{display:inline-block;margin:6px 0 10px;padding:7px 14px;border-radius:999px;
-    background:rgba(255,207,107,.12);border:1px solid rgba(255,207,107,.35);
-    color:var(--gold-soft);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
-    background:#120b24;border:1px solid var(--line);color:var(--ink);padding:11px 18px;
-    border-radius:12px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
-    box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:9;font-size:14px}
+  .item.stack{display:block}
+  .item.stack .who{margin-bottom:var(--s1)}
+  .line{color:var(--muted);overflow-wrap:anywhere;white-space:pre-wrap}
+  .line + .line{margin-top:3px}
+  .cols{display:grid;gap:var(--s2)}
+  @media (min-width:520px){ .cols{grid-template-columns:1fr 1fr;gap:var(--s3)} }
+  .col .ck{display:block;font-size:12px;font-weight:700;margin-bottom:2px}
+  .col .ck.yes{color:var(--mint)}
+  .col .ck.no{color:var(--rose)}
+  .col p{margin:0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+
+  .pill{
+    display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;
+    border-radius:999px;margin-left:8px;white-space:nowrap;
+    background:rgba(140,229,177,.16);color:var(--mint);border:1px solid rgba(140,229,177,.38);
+  }
+  .pill.lock{background:rgba(187,163,255,.16);color:var(--violet);border-color:rgba(187,163,255,.38)}
+  .mine-tag{font-size:12px;color:var(--gold);font-weight:700;margin-left:7px;white-space:nowrap}
+  .empty{color:var(--muted);padding:2px}
+  .count{font-size:13px;color:var(--muted);margin:0 0 var(--s2)}
+
+  /* -------------------------- тайное правило -------------------------- */
+  .rule-card{
+    background:linear-gradient(145deg,rgba(255,200,92,.13),rgba(187,163,255,.11));
+    border:1px solid rgba(255,200,92,.42);border-radius:var(--r-lg);padding:var(--s5) var(--s4);
+  }
+  .rule-card .kicker{font-size:13px;font-weight:600;color:var(--gold)}
+  .rule-card h3{
+    font-family:'Caveat',cursive;font-weight:700;font-size:clamp(28px,7vw,36px);
+    line-height:1.08;margin:var(--s1) 0 var(--s2);color:var(--gold-lt);text-wrap:balance;
+  }
+  .rule-card .task-text{margin:0 0 var(--s3);text-wrap:pretty}
+  .rule-card .tip{
+    font-size:15px;color:var(--muted);text-wrap:pretty;
+    border-top:1px dashed rgba(255,200,92,.3);padding-top:var(--s2);
+  }
+  .secret-warn{font-size:14px;color:var(--rose);font-weight:600;margin-top:var(--s3)}
+  .draw-box{text-align:center;padding:var(--s2) 0}
+  .draw-box .dice{font-size:44px;display:block;line-height:1;margin-bottom:var(--s2)}
+  .draw-box p{margin:0 auto;max-width:36ch;color:var(--muted);text-wrap:pretty}
+  .mylink{
+    margin-top:var(--s3);font-size:13px;color:var(--muted);overflow-wrap:anywhere;
+    background:rgba(12,7,25,.42);border:1px solid var(--line-soft);
+    border-radius:var(--r-sm);padding:var(--s2) 11px;
+  }
+
+  /* ------------------------------ подвал ------------------------------ */
+  footer{text-align:center;color:var(--muted);margin-top:var(--s6);font-size:15px}
+  footer .big{
+    font-family:'Caveat',cursive;font-weight:700;font-size:clamp(26px,6vw,32px);
+    line-height:1.1;color:var(--gold-lt);display:block;margin-bottom:var(--s2);
+  }
+  .countdown{
+    display:inline-block;margin:0 0 var(--s2);padding:7px 15px;border-radius:999px;
+    background:rgba(255,200,92,.1);border:1px solid rgba(255,200,92,.32);
+    color:var(--gold-lt);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;
+  }
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));
+    transform:translateX(-50%) translateY(18px);
+    background:#120b24;border:1px solid var(--line);color:var(--ink);
+    padding:11px 18px;border-radius:var(--r-md);font-size:14px;max-width:min(92vw,420px);
+    opacity:0;pointer-events:none;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.45);
+    transition:opacity .25s ease,transform .25s ease;
+  }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* телефоны: воздух дороже, отступы режем */
+  @media (max-width:420px){
+    :root{--s5:20px;--s6:30px}
+    .wrap{padding-left:calc(14px + env(safe-area-inset-left));
+          padding-right:calc(14px + env(safe-area-inset-right))}
+    .row > button{flex:1 1 auto}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="lights"></div>
+  <div class="lights" aria-hidden="true"></div>
 
   <header class="hero">
-    <div class="snow">❄ ✦ ❄ ✦ ❄</div>
     <h1>Хей, ребзя!</h1>
-    <p>Собираемся на Новый год 🎄 Вот всё, что нужно сделать заранее — прямо тут, на этой страничке. Отмечайся внизу, остальные увидят.</p>
+    <p>Собираемся на Новый год 🎄 Всё, что нужно сделать заранее, — прямо тут. Отмечайся внизу, остальные увидят.</p>
   </header>
-
-  <div class="deadline">
-    <span style="font-size:22px">⏳</span>
-    <span>Дедлайн — <b>до 15 декабря</b>. Выбери блюдо и напиши предпочтения до этой даты 🙏</span>
-  </div>
 
   <div id="whenWhere"></div>
 
-  <h2><span class="em">📋</span> Что нужно сделать</h2>
+  <p class="deadline">
+    <span class="k" aria-hidden="true">⏳</span>
+    <span>Выбери блюдо и напиши предпочтения <b>до 15&nbsp;декабря</b> — чтобы я успел всё закупить 🙏</span>
+  </p>
+
+  <h2><span class="em" aria-hidden="true">📋</span> Что нужно сделать</h2>
   <div class="tasks">
     <div class="task">
-      <div class="n">1</div>
-      <h3>🍲 Любимое блюдо</h3>
-      <p>Выбери и приготовь своё любимое блюдо к столу. Если сложно везти — можно приготовить прямо у нас.</p>
+      <div class="n" aria-hidden="true">1</div>
+      <h3>🍲 Блюдо от тебя</h3>
+      <p>Приготовь своё любимое блюдо и привези его на общий стол. Если везти сложно — приготовишь прямо у нас, кухня в твоём распоряжении.</p>
     </div>
     <div class="task">
-      <div class="n">2</div>
-      <h3>📝 Предпочтения по еде</h3>
-      <p>Напиши, что хочешь и чего точно не хочешь, чтобы я ориентировался при составлении блюд. Смело: «хочу винегрет», «точно без изюма».</p>
+      <div class="n" aria-hidden="true">2</div>
+      <h3>📝 Хочу / не хочу</h3>
+      <p>Два столбика: что хочешь видеть на столе и чего точно не надо. Смело: «хочу винегрет», «только без изюма».</p>
     </div>
     <div class="task">
-      <div class="n">3</div>
-      <h3>🎬 Презентация года + тайное правило</h3>
-      <p>Сделай презентацию про свой прошедший год. В прошлом году была тема «мой год в числах». А в этом году у каждого будет своё <b>тайное правило</b> — случайное условие, которому надо следовать. Зрители его не знают и в конце попробуют угадать.</p>
-    </div>
-    <div class="task">
-      <div class="n">4</div>
+      <div class="n" aria-hidden="true">3</div>
       <h3>💨 Кальян и напитки</h3>
-      <p>Кальян будет. Отметься внизу, будешь ли курить и какие вкусы любишь, а заодно пьёшь ли и что именно — чтобы я закупился по уму, а не наугад.</p>
+      <p>Кальян будет. Отметься, будешь ли курить и какие вкусы любишь. И что пьёшь — сок, компот или что покрепче.</p>
+    </div>
+    <div class="task">
+      <div class="n" aria-hidden="true">4</div>
+      <h3>🎬 Презентация года</h3>
+      <p>Расскажи про свой год. В прошлый раз была тема «мой год в числах», а теперь у каждого будет своё <b>тайное правило</b> — случайное условие, которому надо следовать. Зрители его не знают и в конце попробуют угадать.</p>
     </div>
   </div>
 
-  <h2><span class="em">✍️</span> Отметься</h2>
+  <h2><span class="em" aria-hidden="true">✍️</span> Отметься</h2>
   <div class="card"><div id="formArea"></div></div>
 
-  <h2><span class="em">🎲</span> Твоё тайное правило</h2>
+  <h2><span class="em" aria-hidden="true">🎲</span> Твоё тайное правило</h2>
   <div class="card"><div id="ruleArea"></div></div>
 
-  <h2><span class="em">🍽</span> Что несём на стол</h2>
-  <div class="count" id="dishCount"></div>
+  <h2><span class="em" aria-hidden="true">🍽</span> Что несём на стол</h2>
+  <p class="count" id="dishCount"></p>
   <ul class="list" id="dishList"></ul>
 
-  <h2><span class="em">🙆</span> Хочу / не хочу</h2>
+  <h2><span class="em" aria-hidden="true">🙆</span> Хочу / не хочу</h2>
   <ul class="list" id="prefList"></ul>
 
-  <h2><span class="em">💨</span> Кальян и напитки</h2>
+  <h2><span class="em" aria-hidden="true">💨</span> Кальян и напитки</h2>
   <ul class="list" id="funList"></ul>
-  <div class="count" id="extraCount"></div>
 
   <footer>
     <span class="big">До встречи под ёлкой!</span>
     <div class="countdown" id="nyCountdown"></div>
-    Если что-то непонятно — пиши мне ✨
+    <p>Если что-то непонятно — пиши мне ✨</p>
   </footer>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* =========================================================================
-   СЛОЙ ХРАНИЛИЩА.
-   Сейчас подключён LocalApi — он держит всё в localStorage ОДНОГО браузера.
-   Это заглушка для превью дизайна. Для реальной вечеринки нужно
-   реализовать HttpApi на бэкенде (см. NY-PARTY-BRIEF.md, раздел «API»).
-   Контракт одинаковый, поэтому замена — одна строка в конце файла.
+   Слой хранилища. Рабочий — HttpApi (Cloudflare Worker + D1, папка worker/).
+   LocalApi рядом: та же сигнатура, всё в localStorage одного браузера,
+   нужен только чтобы посмотреть вёрстку без сети. Переключение — одна
+   строка: `let API = LocalApi`.
    ========================================================================= */
 
 const RULES_URL = "secret-rules.json";
 
-/* ---------- Где и когда. Заполни строки — блок появится сам ----------
-   Пустые строки просто не показываются, пустой блок не рисуется вообще.   */
+/* ---------- Где и когда. Пустые строки просто не показываются ---------- */
+const ADDRESS = "Hornoměcholupská 653/174";
 const EVENT = {
   date:       "31 декабря",
-  time:       "общий сбор в 17:00",
-  early:      "Кто хочет помочь с подготовкой — приезжай 30 декабря, в любое время",
-  address:    "Hornoměcholupská 653/174",
-  addressUrl: "https://www.google.com/maps/search/?api=1&query=" +
-              encodeURIComponent("Hornoměcholupská 653/174"),
+  time:       "общий сбор с 15:00 до 17:00",
+  early:      "Кто хочет помочь с подготовкой — приезжай 30 декабря, в любое время",
+  address:    ADDRESS,
+  addressUrl: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ADDRESS),
   note:       ""
 };
 
-/* ---------- Заглушка: localStorage, только для превью ---------- */
+/* Понятные вкусы кальяна, а не названия табаков: гость может их не знать. */
+const FLAVORS = ["цитрусовый","ягодный","яблоко","виноград","персик",
+                 "дыня","морозный","кислый","сладкий","покрепче"];
+
+/* ---------- Заглушка: localStorage, только для превью вёрстки ---------- */
 const LocalApi = (() => {
-  const KEY = "ny_local_board_v1";
+  const KEY = "ny_local_board_v2";
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {people:[]}; }
                        catch(e){ return {people:[]}; } };
   const write = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} };
   const wait = (v) => new Promise(r => setTimeout(() => r(v), 120));
+  const pub = (p) => ({
+    id:p.id, name:p.name, dish:p.dish, onsite:!!p.onsite,
+    wants:p.wants || "", avoids:p.avoids || "",
+    hookah:!!p.hookah, hookahFlavors:p.hookahFlavors || "",
+    drinks:p.drinks || "", booze:!!p.booze, boozePrefs:p.boozePrefs || "",
+    extra:!!p.extra, hasRule:!!p.ruleId          // token и ruleId наружу не отдаём
+  });
 
   return {
-    async getBoard(){
+    async getBoard(){ return wait({ people: read().people.map(pub) }); },
+    async savePerson(data){
       const d = read();
-      return wait({
-        people: d.people.map(p => ({
-          id:p.id, name:p.name, dish:p.dish, onsite:p.onsite, prefs:p.prefs,
-          hookah:!!p.hookah, hookahFlavors:p.hookahFlavors || "",
-          booze:!!p.booze, boozePrefs:p.boozePrefs || "",
-          hasRule: !!p.ruleId          // extra наружу не отдаём, как и на сервере
-        })),
-        extraCount: d.people.filter(p => p.extra).length
-      });
-    },
-    async savePerson({ token, name, dish, onsite, prefs, hookah, hookahFlavors, booze, boozePrefs, extra }){
-      const d = read();
-      let p = token && d.people.find(x => x.token === token);
-      if(!p){ p = { id:"p"+Math.random().toString(36).slice(2,9), token:"t"+Math.random().toString(36).slice(2,12), ruleId:null };
-              d.people.push(p); }
-      Object.assign(p, { name, dish, onsite, prefs,
-                         hookah:!!hookah, hookahFlavors:hookahFlavors || "",
-                         booze:!!booze, boozePrefs:boozePrefs || "", extra:!!extra });
+      let p = data.token && d.people.find(x => x.token === data.token);
+      if(!p){
+        p = { id:"p"+Math.random().toString(36).slice(2,9),
+              token:"t"+Math.random().toString(36).slice(2,12), ruleId:null };
+        d.people.push(p);
+      }
+      const { token, ...fields } = data;
+      Object.assign(p, fields);
       write(d);
-      return wait({ token:p.token, person:{ ...p, hasRule:!!p.ruleId } });
+      return wait({ token:p.token, person:pub(p) });
     },
     async removePerson({ token }){
-      const d = read(); d.people = d.people.filter(x => x.token !== token); write(d); return wait({ ok:true });
+      const d = read(); d.people = d.people.filter(x => x.token !== token);
+      write(d); return wait({ ok:true });
     },
     async getMe({ token }){
-      const d = read(); const p = d.people.find(x => x.token === token);
+      const p = read().people.find(x => x.token === token);
       if(!p) return wait({ person:null, ruleId:null });
-      return wait({ person:{ ...p, hasRule:!!p.ruleId }, ruleId: p.ruleId });
+      return wait({ person:pub(p), ruleId:p.ruleId });
     },
     async drawRule({ token }){
       const d = read(); const p = d.people.find(x => x.token === token);
@@ -264,7 +429,7 @@ const LocalApi = (() => {
       if(p.ruleId) return wait({ ruleId:p.ruleId });
       const taken = new Set(d.people.map(x => x.ruleId).filter(Boolean));
       let pool = ALL_RULES.map(r => r.id).filter(id => !taken.has(id));
-      if(!pool.length) pool = ALL_RULES.map(r => r.id);       // пул кончился — разрешаем повторы
+      if(!pool.length) pool = ALL_RULES.map(r => r.id);   // пул кончился — разрешаем повторы
       p.ruleId = pool[Math.floor(Math.random() * pool.length)];
       write(d);
       return wait({ ruleId:p.ruleId });
@@ -272,7 +437,7 @@ const LocalApi = (() => {
   };
 })();
 
-/* ---------- Реальный бэкенд: Cloudflare Worker + D1 (см. папку worker/) ---------- */
+/* ---------- Рабочий бэкенд: Cloudflare Worker + D1 (папка worker/) ---------- */
 const API_BASE = "https://ny-2026-api.markinbrayn.workers.dev";
 const HttpApi = {
   async _call(path, body){
@@ -293,7 +458,7 @@ const HttpApi = {
 
 /* ========================= ПРИЛОЖЕНИЕ ========================= */
 let ALL_RULES = [];
-let API = HttpApi;         // LocalApi оставлен рядом — только для превью дизайна без сети
+let API = HttpApi;
 let board = { people: [] };
 let myToken = null;
 let myRuleId = null;
@@ -312,11 +477,17 @@ function el(tag, props, kids){
   return n;
 }
 
+/* Падежи числительных берём у Intl, а не самодельной таблицей. */
+const PR = new Intl.PluralRules("ru-RU");
+const plural = (n, one, few, many) =>
+  ({ one, few, many })[PR.select(n)] || many;
+const people = (n) => n + " " + plural(n, "человек", "человека", "человек");
+
 let toastT;
 function toast(msg){
   const t = $("toast");
   t.textContent = msg; t.classList.add("show");
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600);
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2800);
 }
 
 function loadToken(){
@@ -328,108 +499,201 @@ function saveToken(t){ try { localStorage.setItem("ny_token", t); } catch(e){} }
 function clearToken(){ try { localStorage.removeItem("ny_token"); } catch(e){} }
 
 /* ---------------------------- форма ---------------------------- */
+
+/* Поле с подписью. label связан с input через for/id — иначе подпись
+   не кликается и не читается скринридером. */
+function field(id, labelText, input, noteText){
+  input.id = id;
+  const box = el("div", { class:"f" }, [
+    el("label", { for:id, text:labelText }),
+    input
+  ]);
+  if(noteText) box.appendChild(el("p", { class:"note", text:noteText }));
+  return box;
+}
+
+function checkbox(input, labelText){
+  return el("label", { class:"check" }, [input, el("span", { text:labelText })]);
+}
+
+/* Показываем уточняющий блок только когда галочка стоит. */
+function follow(box, blockEl){
+  const sync = () => { blockEl.hidden = !box.checked; };
+  box.addEventListener("change", sync); sync();
+}
+
+/* Быстрые вкусы: кнопки-переключатели, которые дописывают текст в поле. */
+function flavorChips(input){
+  const wrap = el("div", { class:"chips" });
+  const parts = () => input.value.split(",").map(s => s.trim()).filter(Boolean);
+  const sync = () => {
+    const have = new Set(parts().map(s => s.toLowerCase()));
+    Array.from(wrap.children).forEach(b =>
+      b.setAttribute("aria-pressed", have.has(b.dataset.v) ? "true" : "false"));
+  };
+  FLAVORS.forEach(v => {
+    const b = el("button", { type:"button", class:"chip", "aria-pressed":"false", text:v });
+    b.dataset.v = v;
+    b.onclick = () => {
+      const list = parts();
+      const i = list.findIndex(s => s.toLowerCase() === v);
+      if(i >= 0) list.splice(i, 1); else list.push(v);
+      input.value = list.join(", ");
+      sync();
+    };
+    wrap.appendChild(b);
+  });
+  input.addEventListener("input", sync);
+  sync();
+  return wrap;
+}
+
 function renderForm(){
   const area = $("formArea"); area.textContent = "";
   const mine = window.__mePerson;
 
+  /* --- уже отметился: сводка и две кнопки --- */
   if(mine && !editing){
     area.appendChild(el("div", {}, [
       document.createTextNode("Ты отметил(а)ся как "),
       el("b", { text: mine.name }),
       document.createTextNode(" 🎉")
     ]));
-    const box = el("div", { class:"item" }, [
-      el("div", { class:"body" }, [
-        el("div", { text: mine.dish ? "🍲 " + mine.dish : "Блюдо пока не выбрано" }),
-        mine.onsite ? el("div", { class:"hint", text:"готовлю у хозяев" }) : null,
-        mine.prefs ? el("div", { class:"pref", text:"📝 " + mine.prefs }) : null,
-        mine.hookah ? el("div", { class:"pref",
-          text:"💨 кальян" + (mine.hookahFlavors ? ": " + mine.hookahFlavors : "") }) : null,
-        mine.booze ? el("div", { class:"pref",
-          text:"🍷 алкоголь" + (mine.boozePrefs ? ": " + mine.boozePrefs : "") }) : null,
-        mine.extra ? el("div", { class:"pref", text:"🌿 и кое-что поинтереснее" }) : null
-      ])
+
+    const body = el("div", { class:"body" }, [
+      el("div", { text: mine.dish ? "🍲 " + mine.dish : "Блюдо пока не выбрано" })
     ]);
+    if(mine.onsite) body.appendChild(el("p", { class:"hint", text:"готовлю у хозяев" }));
+    if(mine.wants)  body.appendChild(el("p", { class:"line", text:"✅ " + mine.wants }));
+    if(mine.avoids) body.appendChild(el("p", { class:"line", text:"🚫 " + mine.avoids }));
+    if(mine.hookah) body.appendChild(el("p", { class:"line",
+      text:"💨 " + (mine.hookahFlavors || "кальян, вкусы любые") }));
+    if(mine.drinks) body.appendChild(el("p", { class:"line", text:"🥤 " + mine.drinks }));
+    if(mine.booze)  body.appendChild(el("p", { class:"line",
+      text:"🍷 " + (mine.boozePrefs || "алкоголь, без особых пожеланий") }));
+    if(mine.extra)  body.appendChild(el("p", { class:"line", text:"🌿 и кое-что поинтереснее" }));
+
+    const box = el("div", { class:"item" }, [body]);
     box.style.marginTop = "12px";
     area.appendChild(box);
 
-    const b1 = el("button", { class:"ghost", text:"Изменить" });
-    const b2 = el("button", { class:"ghost", text:"Убрать себя" });
-    b1.onclick = () => { editing = true; renderForm(); };
-    b2.onclick = () => removeMe(b2);
-    area.appendChild(el("div", { class:"mini" }, [b1, b2]));
+    const bEdit = el("button", { type:"button", class:"ghost", text:"Изменить" });
+    const bDrop = el("button", { type:"button", class:"ghost", text:"Убрать себя" });
+    bEdit.onclick = () => { editing = true; renderForm(); };
+    bDrop.onclick = () => removeMe(bDrop);
+    area.appendChild(el("div", { class:"mini" }, [bEdit, bDrop]));
 
     const link = location.origin + location.pathname + "?me=" + encodeURIComponent(myToken);
-    area.appendChild(el("div", { class:"mylink", text:"Твоя личная ссылка (сохрани, чтобы открыть с другого устройства и не потерять правило): " + link }));
+    area.appendChild(el("div", { class:"mylink",
+      text:"Твоя личная ссылка — сохрани, чтобы открыть страницу с другого устройства и не потерять правило: " + link }));
     return;
   }
 
-  const name  = el("input", { type:"text", placeholder:"Как тебя зовут" });
-  const dish  = el("input", { type:"text", placeholder:"Например: оливье / тирамису / запечённая утка" });
-  const prefs = el("textarea", { placeholder:"Хочу… / Точно не хочу…" });
-  const chk   = el("input", { type:"checkbox" });
-  const hooky = el("input", { type:"checkbox" });
-  const hflav = el("input", { type:"text", placeholder:"Например: двойное яблоко, виноград, мята" });
-  const booze = el("input", { type:"checkbox" });
-  const bpref = el("input", { type:"text", placeholder:"Например: сухое красное, без текилы" });
-  const extra = el("input", { type:"checkbox" });
-  if(mine){ name.value = mine.name || ""; dish.value = mine.dish || "";
-            prefs.value = mine.prefs || ""; chk.checked = !!mine.onsite;
-            hooky.checked = !!mine.hookah; hflav.value = mine.hookahFlavors || "";
-            booze.checked = !!mine.booze;  bpref.value = mine.boozePrefs || "";
-            extra.checked = !!mine.extra; }
+  /* --- форма --- */
+  const name   = el("input", { type:"text", placeholder:"Как тебя зовут…",
+                               autocomplete:"name", spellcheck:"false", enterkeyhint:"next" });
+  const dish   = el("input", { type:"text", placeholder:"Оливье, тирамису, запечённая утка…",
+                               autocomplete:"off" });
+  const onsite = el("input", { type:"checkbox" });
+  const wants  = el("textarea", { placeholder:"Винегрет, селёдка под шубой, много сыра…" });
+  const avoids = el("textarea", { placeholder:"Без изюма, без грибов, не острое…" });
+  const hookah = el("input", { type:"checkbox" });
+  const hflav  = el("input", { type:"text", placeholder:"Или своими словами…", autocomplete:"off" });
+  const drinks = el("input", { type:"text", placeholder:"Вишнёвый сок, компот, кола без сахара…",
+                               autocomplete:"off" });
+  const booze  = el("input", { type:"checkbox" });
+  const bpref  = el("input", { type:"text", placeholder:"Сухое красное, без текилы…", autocomplete:"off" });
+  const extra  = el("input", { type:"checkbox" });
 
-  area.appendChild(el("label", { text:"Имя" }));            area.appendChild(name);
-  area.appendChild(el("label", { text:"Любимое блюдо" }));  area.appendChild(dish);
-  area.appendChild(el("label", { class:"check" }, [chk, el("span", { text:"Сложно везти — приготовлю у вас 🏠" })]));
-  area.appendChild(el("label", { text:"Предпочтения по еде" })); area.appendChild(prefs);
+  if(mine){
+    name.value = mine.name || "";      dish.value = mine.dish || "";
+    onsite.checked = !!mine.onsite;
+    wants.value = mine.wants || "";    avoids.value = mine.avoids || "";
+    hookah.checked = !!mine.hookah;    hflav.value = mine.hookahFlavors || "";
+    drinks.value = mine.drinks || "";
+    booze.checked = !!mine.booze;      bpref.value = mine.boozePrefs || "";
+    extra.checked = !!mine.extra;
+  }
 
-  // поле вкусов/напитков показываем, только если человек отметил, что будет
-  const follow = (box, field) => {
-    const sync = () => { field.style.display = box.checked ? "" : "none"; };
-    box.addEventListener("change", sync); sync();
-  };
+  area.appendChild(field("f-name", "Имя", name));
+  const nameErr = el("p", { class:"err", id:"f-name-err" });
+  nameErr.hidden = true;
+  area.appendChild(nameErr);
 
-  area.appendChild(el("label", { text:"Кальян" }));
-  area.appendChild(el("label", { class:"check" }, [hooky, el("span", { text:"Буду курить кальян 💨" })]));
-  const hflavWrap = el("div", { class:"sub" }, [
-    el("label", { text:"Любимые вкусы" }), hflav
+  area.appendChild(field("f-dish", "Блюдо, которое ты принесёшь", dish));
+  area.appendChild(checkbox(onsite, "Везти сложно — приготовлю у вас 🏠"));
+
+  area.appendChild(el("p", { class:"leg", text:"Предпочтения по еде" }));
+  area.appendChild(el("div", { class:"grid2" }, [
+    field("f-wants",  "Хочу",          wants),
+    field("f-avoids", "Точно не хочу", avoids)
+  ]));
+
+  area.appendChild(el("p", { class:"leg", text:"Кальян" }));
+  area.appendChild(checkbox(hookah, "Буду курить кальян 💨"));
+  const hBlock = el("div", { class:"sub" }, [
+    el("div", { class:"f" }, [
+      el("label", { for:"f-hflav", text:"Какие вкусы любишь" }),
+      flavorChips(hflav),
+      hflav
+    ])
   ]);
-  area.appendChild(hflavWrap); follow(hooky, hflavWrap);
+  hflav.id = "f-hflav";
+  area.appendChild(hBlock); follow(hookah, hBlock);
 
-  area.appendChild(el("label", { text:"Алкоголь" }));
-  area.appendChild(el("label", { class:"check" }, [booze, el("span", { text:"Буду пить 🍷" })]));
-  const bprefWrap = el("div", { class:"sub" }, [
-    el("label", { text:"Что любишь / чего точно не надо" }), bpref
+  area.appendChild(el("p", { class:"leg", text:"Напитки" }));
+  area.appendChild(field("f-drinks", "Что будешь пить", drinks,
+    "Сок, компот, лимонад, минералка — напишу в список закупок."));
+  area.appendChild(checkbox(booze, "Буду алкоголь 🍷"));
+  const bBlock = el("div", { class:"sub" }, [
+    field("f-bpref", "Что именно / чего точно не надо", bpref)
   ]);
-  area.appendChild(bprefWrap); follow(booze, bprefWrap);
+  area.appendChild(bBlock); follow(booze, bBlock);
 
-  area.appendChild(el("label", { class:"check extra-check" }, [extra,
-    el("span", { text:"🌿 Буду и кое-что поинтереснее" })]));
-  area.appendChild(el("div", { class:"hint",
-    text:"Если понимаешь, о чём речь — отметься, скоординируемся отдельно. На странице это видно только числом, без имён." }));
+  const extraLabel = checkbox(extra, "🌿 Буду и кое-что поинтереснее");
+  extraLabel.classList.add("extra-check");
+  area.appendChild(extraLabel);
+  area.appendChild(el("p", { class:"hint",
+    text:"Если понимаешь, о чём речь — отметься, скоординируемся. Видно всем, кто откроет страницу." }));
 
-  const save = el("button", { text: mine ? "Обновить" : "Сохранить" });
+  const save = el("button", { type:"button", text: mine ? "Сохранить изменения" : "Сохранить" });
   const row  = el("div", { class:"row" }, [save]);
   if(mine){
-    const cancel = el("button", { class:"ghost", text:"Отмена" });
+    const cancel = el("button", { type:"button", class:"ghost", text:"Отмена" });
     cancel.onclick = () => { editing = false; renderForm(); };
     row.appendChild(cancel);
   }
   row.appendChild(el("span", { class:"hint", text:"Сохранится для всех" }));
   area.appendChild(row);
 
-  save.onclick = () => submit(save, {
-    name: name.value.trim(), dish: dish.value.trim(),
-    prefs: prefs.value.trim(), onsite: chk.checked,
-    hookah: hooky.checked, hookahFlavors: hooky.checked ? hflav.value.trim() : "",
-    booze: booze.checked,  boozePrefs:    booze.checked ? bpref.value.trim() : "",
-    extra: extra.checked
-  });
+  save.onclick = () => {
+    if(!name.value.trim()){
+      nameErr.textContent = "Без имени я не пойму, кто это. Напиши, как тебя зовут.";
+      nameErr.hidden = false;
+      name.setAttribute("aria-invalid", "true");
+      name.setAttribute("aria-describedby", "f-name-err");
+      name.focus();
+      return;
+    }
+    nameErr.hidden = true;
+    name.removeAttribute("aria-invalid");
+    submit(save, {
+      name:   name.value.trim(),
+      dish:   dish.value.trim(),
+      onsite: onsite.checked,
+      wants:  wants.value.trim(),
+      avoids: avoids.value.trim(),
+      hookah: hookah.checked,
+      hookahFlavors: hookah.checked ? hflav.value.trim() : "",
+      drinks: drinks.value.trim(),
+      booze:  booze.checked,
+      boozePrefs:    booze.checked ? bpref.value.trim() : "",
+      extra:  extra.checked
+    });
+  };
 }
 
 async function submit(btn, data){
-  if(!data.name){ toast("Напиши имя 🙂"); return; }
   btn.disabled = true;
   try{
     const r = await API.savePerson({ token: myToken, ...data });
@@ -438,7 +702,9 @@ async function submit(btn, data){
     editing = false;
     await refresh();
     toast("Записал(а) тебя 🎉");
-  }catch(e){ toast("Не удалось сохранить, попробуй ещё раз"); }
+  }catch(e){
+    toast("Не сохранилось — проверь интернет и нажми ещё раз");
+  }
   btn.disabled = false;
 }
 
@@ -447,8 +713,8 @@ async function removeMe(btn){
   try{
     await API.removePerson({ token: myToken });
     clearToken(); myToken = null; myRuleId = null; window.__mePerson = null;
-    await refresh(); toast("Убрал(а) тебя");
-  }catch(e){ toast("Не получилось"); }
+    await refresh(); toast("Убрал(а) тебя из списка");
+  }catch(e){ toast("Не получилось — попробуй ещё раз"); }
   btn.disabled = false;
 }
 
@@ -458,136 +724,143 @@ function renderRule(){
   const mine = window.__mePerson;
 
   if(!mine){
-    area.appendChild(el("div", { class:"hint", text:"Сначала отметься выше — правило привяжется к твоему имени." }));
+    area.appendChild(el("p", { class:"hint",
+      text:"Сначала отметься выше — правило привяжется к твоему имени." }));
     return;
   }
 
   if(!myRuleId){
-    const box = el("div", { class:"draw-box" });
-    box.appendChild(el("span", { class:"dice", text:"🎲" }));
-    box.appendChild(el("div", { text:"Вытяни своё тайное правило. Оно привяжется к тебе навсегда — перевытянуть нельзя." }));
-    const b = el("button", { text:"Вытянуть правило" });
+    const b = el("button", { type:"button", text:"Вытянуть правило" });
     b.onclick = () => draw(b);
-    box.appendChild(el("div", { class:"row", style:"justify-content:center" }, [b]));
-    area.appendChild(box);
+    area.appendChild(el("div", { class:"draw-box" }, [
+      el("span", { class:"dice", "aria-hidden":"true", text:"🎲" }),
+      el("p", { text:"Вытяни своё тайное правило. Оно привяжется к тебе навсегда — перевытянуть нельзя." }),
+      el("div", { class:"row", style:"justify-content:center" }, [b])
+    ]));
     return;
   }
 
   const rule = ALL_RULES.find(r => r.id === myRuleId);
-  if(!rule){ area.appendChild(el("div", { class:"hint", text:"Правило вытянуто, но его не удалось загрузить." })); return; }
+  if(!rule){
+    area.appendChild(el("p", { class:"hint", text:"Правило вытянуто, но его не удалось загрузить. Обнови страницу." }));
+    return;
+  }
 
-  const card = el("div", { class:"rule-card" }, [
-    el("div", { class:"kicker", text:"твоё тайное правило · " + rule.kind }),
-    el("h3",  { text: rule.title }),
-    el("p",   { class:"task-text", text: rule.task }),
-    el("div", { class:"tip", text:"Как не спалиться: " + rule.hint }),
-    el("div", { class:"secret-warn", text:"🤫 Никому не показывай — остальные будут угадывать его в конце твоего выступления." })
-  ]);
-  area.appendChild(card);
+  area.appendChild(el("div", { class:"rule-card" }, [
+    el("p",  { class:"kicker", text:"Твоё тайное правило · " + rule.kind }),
+    el("h3", { text: rule.title }),
+    el("p",  { class:"task-text", text: rule.task }),
+    el("p",  { class:"tip", text:"Как не спалиться: " + rule.hint }),
+    el("p",  { class:"secret-warn",
+               text:"🤫 Никому не показывай — остальные будут угадывать его в конце твоего выступления." })
+  ]));
 }
 
 async function draw(btn){
   btn.disabled = true;
   try{
     const r = await API.drawRule({ token: myToken });
-    if(r.error){ toast("Сначала отметься"); btn.disabled = false; return; }
+    if(r.error){ toast("Сначала отметься выше"); btn.disabled = false; return; }
     myRuleId = r.ruleId;
     await refresh();
     toast("Правило твоё 🤫");
-  }catch(e){ toast("Не получилось вытянуть, попробуй ещё раз"); }
+  }catch(e){ toast("Не получилось вытянуть — нажми ещё раз"); }
   btn.disabled = false;
 }
 
-/* --------------------------- списки --------------------------- */
-function plural(n, one, few, many){
-  const m = n % 100, d = n % 10;
-  if(m >= 11 && m <= 14) return many;
-  if(d === 1) return one;
-  if(d >= 2 && d <= 4) return few;
-  return many;
+/* --------------------------- общие списки --------------------------- */
+const isMe = (p) => window.__mePerson && p.id === window.__mePerson.id;
+
+function nameNode(p, colon){
+  const who = el("div", { class:"who" }, [
+    document.createTextNode((p.name || "Кто-то") + (colon ? ":" : ""))
+  ]);
+  if(isMe(p)) who.appendChild(el("span", { class:"mine-tag", text:"· ты" }));
+  return who;
 }
 
 function renderLists(){
+  /* стол */
   const ul = $("dishList"), cnt = $("dishCount");
   ul.textContent = "";
   if(!board.people.length){
     ul.appendChild(el("li", { class:"empty", text:"Пока никто не отметился — будь первым 🥂" }));
     cnt.textContent = "";
   } else {
-    cnt.textContent = board.people.length + " " + plural(board.people.length, "человек", "человека", "человек") + " в списке";
+    cnt.textContent = people(board.people.length) + " в списке";
     board.people.forEach(p => {
-      const body = el("div", { class:"body" }, [
-        el("div", { text: p.dish ? p.dish : "— блюдо пока не выбрано" })
-      ]);
-      if(p.onsite) body.firstChild.appendChild(el("span", { class:"pill", text:"готовит у хозяев" }));
-      if(p.hasRule) body.appendChild(el("div", { class:"hint" }, [
+      const head = el("div", { text: p.dish || "— блюдо пока не выбрано" });
+      if(p.onsite) head.appendChild(el("span", { class:"pill", text:"готовит у хозяев" }));
+      const body = el("div", { class:"body" }, [head]);
+      if(p.hasRule) body.appendChild(el("div", {}, [
         el("span", { class:"pill lock", text:"🔒 правило вытянуто" })
       ]));
-      const who = el("div", { class:"who" }, [document.createTextNode(p.name || "Кто-то")]);
-      if(window.__mePerson && p.id === window.__mePerson.id) who.appendChild(el("span", { class:"mine-tag", text:"· ты" }));
-      ul.appendChild(el("li", { class:"item" }, [who, body]));
+      ul.appendChild(el("li", { class:"item" }, [nameNode(p, false), body]));
     });
   }
 
+  /* хочу / не хочу — два столбика */
   const pl = $("prefList"); pl.textContent = "";
-  const withPrefs = board.people.filter(p => p.prefs);
+  const withPrefs = board.people.filter(p => p.wants || p.avoids);
   if(!withPrefs.length){
     pl.appendChild(el("li", { class:"empty", text:"Предпочтений пока нет. Хочешь винегрет? Напиши 👆" }));
   } else {
-    withPrefs.forEach(p => pl.appendChild(el("li", { class:"item" }, [
-      el("div", { class:"who", text:(p.name || "Кто-то") + ":" }),
-      el("div", { class:"body" }, [el("div", { class:"pref", text:p.prefs })])
-    ])));
-  }
-
-  /* Кальян и напитки. «Кое-что поинтереснее» — только счётчиком:
-     страница публичная, имена рядом с такой отметкой светить нельзя. */
-  const fl = $("funList"); fl.textContent = "";
-  const fun = board.people.filter(p => p.hookah || p.booze);
-  if(!fun.length){
-    fl.appendChild(el("li", { class:"empty", text:"Пока никто не отметился. Будет кальян — скажи, какие вкусы любишь 💨" }));
-  } else {
-    fun.forEach(p => {
-      const body = el("div", { class:"body" });
-      if(p.hookah) body.appendChild(el("div", { class:"pref",
-        text:"💨 " + (p.hookahFlavors || "кальян — без особых пожеланий") }));
-      if(p.booze) body.appendChild(el("div", { class:"pref",
-        text:"🍷 " + (p.boozePrefs || "пьёт — без особых пожеланий") }));
-      fl.appendChild(el("li", { class:"item" }, [
-        el("div", { class:"who", text:(p.name || "Кто-то") + ":" }), body
+    withPrefs.forEach(p => {
+      const cols = el("div", { class:"cols" });
+      if(p.wants) cols.appendChild(el("div", { class:"col" }, [
+        el("span", { class:"ck yes", text:"хочу" }), el("p", { text:p.wants })
       ]));
+      if(p.avoids) cols.appendChild(el("div", { class:"col" }, [
+        el("span", { class:"ck no", text:"не хочу" }), el("p", { text:p.avoids })
+      ]));
+      pl.appendChild(el("li", { class:"item stack" }, [nameNode(p, true), cols]));
     });
   }
 
-  const n = board.extraCount || 0;
-  $("extraCount").textContent = n
-    ? "🌿 Кое-что поинтереснее отметили: " + n + " " + plural(n, "человек", "человека", "человек") + " (имена видит только хозяин)"
-    : "";
+  /* кальян и напитки */
+  const fl = $("funList"); fl.textContent = "";
+  const fun = board.people.filter(p => p.hookah || p.booze || p.drinks || p.extra);
+  if(!fun.length){
+    fl.appendChild(el("li", { class:"empty",
+      text:"Пока никто не отметился. Будет кальян — скажи, какие вкусы любишь 💨" }));
+  } else {
+    fun.forEach(p => {
+      const body = el("div", { class:"body" });
+      if(p.hookah) body.appendChild(el("p", { class:"line",
+        text:"💨 " + (p.hookahFlavors || "кальян, вкусы любые") }));
+      if(p.drinks) body.appendChild(el("p", { class:"line", text:"🥤 " + p.drinks }));
+      if(p.booze)  body.appendChild(el("p", { class:"line",
+        text:"🍷 " + (p.boozePrefs || "алкоголь, без особых пожеланий") }));
+      if(p.extra)  body.appendChild(el("p", { class:"line", text:"🌿 и кое-что поинтереснее" }));
+      fl.appendChild(el("li", { class:"item stack" }, [nameNode(p, true), body]));
+    });
+  }
 }
 
 /* ------------------------- где и когда ------------------------- */
 function renderWhen(){
   const area = $("whenWhere");
   const has = (v) => v && v.trim();
-  const rows = [["📅", EVENT.date], ["🕗", EVENT.time], ["📍", EVENT.address]].filter(r => has(r[1]));
-  if(!rows.length && !has(EVENT.early) && !has(EVENT.note)) return;   // нечего показывать
+  const rows = [["📅", EVENT.date], ["🕒", EVENT.time], ["📍", EVENT.address]]
+                 .filter(r => has(r[1]));
+  if(!rows.length && !has(EVENT.early) && !has(EVENT.note)) return;
 
   const box = el("div", { class:"when" });
-  rows.forEach(([k, v]) => {
+  rows.forEach(([icon, text]) => {
     let value;
-    if(k === "📍" && has(EVENT.addressUrl)){
-      value = el("a", { href:EVENT.addressUrl, target:"_blank", rel:"noopener noreferrer" },
-                     [el("b", { text:v })]);
+    if(icon === "📍" && has(EVENT.addressUrl)){
+      value = el("a", { href:EVENT.addressUrl, target:"_blank", rel:"noopener noreferrer",
+                        translate:"no" }, [el("b", { text })]);
     } else {
-      value = el("b", { text:v });
+      value = el("b", { text });
     }
     box.appendChild(el("div", { class:"r" }, [
-      el("span", { class:"k", text:k }),
+      el("span", { class:"k", "aria-hidden":"true", text:icon }),
       el("span", { class:"v" }, [value])
     ]));
   });
   if(has(EVENT.early)) box.appendChild(el("div", { class:"r early" }, [
-    el("span", { class:"k", text:"🤝" }),
+    el("span", { class:"k", "aria-hidden":"true", text:"🤝" }),
     el("span", { class:"v", text:EVENT.early })
   ]));
   if(has(EVENT.note)) box.appendChild(el("p", { class:"note", text:EVENT.note }));
@@ -608,12 +881,12 @@ function startCountdown(){
     const left = nextNewYear() - new Date();
     if(left <= 0){ node.textContent = "С Новым годом! 🥂"; return; }
     const d = Math.floor(left / 86400000);
-    const h = Math.floor(left / 3600000) % 24;
-    const m = Math.floor(left / 60000) % 60;
-    const s = Math.floor(left / 1000) % 60;
+    const clock = pad(Math.floor(left / 3600000) % 24) + ":" +
+                  pad(Math.floor(left / 60000) % 60) + ":" +
+                  pad(Math.floor(left / 1000) % 60);
     node.textContent = d
-      ? "⏱ До Нового года " + d + " " + plural(d, "день", "дня", "дней") + " " + pad(h) + ":" + pad(m) + ":" + pad(s)
-      : "⏱ До Нового года " + pad(h) + ":" + pad(m) + ":" + pad(s);
+      ? "⏱ До Нового года " + d + " " + plural(d, "день", "дня", "дней") + " " + clock
+      : "⏱ До Нового года " + clock;
   };
   tick();
   setInterval(tick, 1000);
@@ -624,7 +897,7 @@ async function refresh(){
   try{
     board = await API.getBoard();
   }catch(e){
-    toast("Не получилось связаться с сервером — попробуй обновить страницу");
+    toast("Сервер не ответил — обнови страницу");
   }
   if(myToken){
     try{
