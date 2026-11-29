@@ -231,15 +231,23 @@ async function postDraw(db, body, origin) {
   if (already) return json({ ruleId: already }, origin);
 
   // Один SQL-оператор = атомарная операция в D1.
-  // Берём случайный свободный слот из самого младшего незакрытого круга:
-  // пока круг не исчерпан, правила не повторяются.
+  //
+  // Пул разложен на круги по 15 слотов, и в каждом круге каждое правило
+  // встречается РОВНО один раз. Берём случайный свободный слот из самого
+  // младшего круга, в котором ещё есть свободные: пока не исчерпан первый
+  // круг, разные слоты = разные правила, поэтому двум людям одно и то же
+  // правило не достанется даже при одновременных запросах.
+  //   ORDER BY cycle ASC — «сначала добей круг 1»;
+  //   AND claimed_by IS NULL в WHERE — слот забирается атомарно,
+  //   гонку проигравший получит 0 изменённых строк и пойдёт на новый круг
+  //   цикла for.
+  // Повтор возможен только когда гостей больше, чем правил в пуле (15).
   const claim = `UPDATE rule_slots
                     SET claimed_by = ?1
                   WHERE seq = (
                           SELECT seq FROM rule_slots
                            WHERE claimed_by IS NULL
-                             AND cycle = (SELECT MIN(cycle) FROM rule_slots WHERE claimed_by IS NULL)
-                           ORDER BY RANDOM() LIMIT 1
+                           ORDER BY cycle ASC, RANDOM() LIMIT 1
                         )
                     AND claimed_by IS NULL
                  RETURNING rule_id`;

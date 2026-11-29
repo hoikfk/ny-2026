@@ -583,11 +583,15 @@ function renderForm(){
     box.style.marginTop = "12px";
     area.appendChild(box);
 
-    const bEdit = el("button", { type:"button", class:"ghost", text:"Изменить" });
+    const bEdit = el("button", { type:"button", text:"Изменить ответ" });
     const bDrop = el("button", { type:"button", class:"ghost", text:"Убрать себя" });
     bEdit.onclick = () => { editing = true; renderForm(); };
     bDrop.onclick = () => removeMe(bDrop);
     area.appendChild(el("div", { class:"mini" }, [bEdit, bDrop]));
+    /* Ответ не замораживается: ни таймера, ни дедлайна на правку — иначе
+       человек, который вспомнил про аллергию вечером, ничего не сделает. */
+    area.appendChild(el("p", { class:"hint",
+      text:"Передумал(а) — просто нажми «Изменить ответ». Править можно сколько угодно раз и в любой момент, хоть 31 декабря вечером: в список попадёт последняя версия." }));
 
     const link = location.origin + location.pathname + "?me=" + encodeURIComponent(myToken);
     area.appendChild(el("div", { class:"mylink",
@@ -707,7 +711,7 @@ async function submit(btn, data){
     window.__mePerson = r.person;
     editing = false;
     await refresh();
-    toast("Записал(а) тебя 🎉");
+    toast("Сохранил(а) 🎉 Передумаешь — нажми «Изменить ответ»");
   }catch(e){
     toast("Не сохранилось — проверь интернет и нажми ещё раз");
   }
@@ -760,6 +764,56 @@ function renderRule(){
     el("p",  { class:"secret-warn",
                text:"🤫 Никому не показывай — остальные будут угадывать его в конце твоего выступления." })
   ]));
+
+  /* Правило видит только его владелец: спросить у хозяина или у других
+     гостей не получится. Поэтому даём забрать его себе тремя способами. */
+  const bCopy = el("button", { type:"button", class:"ghost", text:"Скопировать" });
+  const bSave = el("button", { type:"button", class:"ghost", text:"Скачать файлом" });
+  bCopy.onclick = () => copyRule(rule);
+  bSave.onclick = () => downloadRule(rule);
+  area.appendChild(el("div", { class:"mini" }, [bCopy, bSave]));
+  area.appendChild(el("p", { class:"hint",
+    text:"Забери правило себе: сделай скриншот, скопируй или скачай файлом. Больше его никто не видит — ни другие гости, ни я, так что спросить будет не у кого. Если потеряешь, открой страницу по своей личной ссылке из блока «Отметься» — правило всегда тут." }));
+}
+
+/* Текст правила одним куском — и в буфер, и в файл. */
+function ruleAsText(rule){
+  return [
+    "Моё тайное правило · Новый год", "",
+    rule.title + " (" + rule.kind + ")", "",
+    rule.task, "",
+    "Как не спалиться: " + rule.hint, "",
+    "Никому не показывай: остальные угадывают правило в конце выступления.", ""
+  ].join("\r\n");
+}
+
+async function copyRule(rule){
+  const text = ruleAsText(rule);
+  try{
+    await navigator.clipboard.writeText(text);
+    toast("Скопировано — вставь себе в заметки 🤫");
+    return;
+  }catch(e){}
+  /* Старые браузеры и http: clipboard недоступен — скрытое поле + execCommand */
+  const ta = el("textarea", { readonly:"", "aria-hidden":"true" });
+  ta.value = text;
+  ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
+  document.body.appendChild(ta);
+  ta.select(); ta.setSelectionRange(0, text.length);
+  let done = false;
+  try{ done = document.execCommand("copy"); }catch(e){}
+  ta.remove();
+  toast(done ? "Скопировано 🤫" : "Не вышло скопировать — сделай скриншот");
+}
+
+function downloadRule(rule){
+  /* BOM — чтобы блокнот на Windows не показал кракозябры. */
+  const blob = new Blob(["\uFEFF" + ruleAsText(rule)], { type:"text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = el("a", { href:url, download:"тайное-правило.txt" });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast("Файл с правилом сохранён 🤫");
 }
 
 async function draw(btn){
