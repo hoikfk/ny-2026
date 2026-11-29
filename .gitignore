@@ -3,3 +3,4 @@ NY-PARTY-BRIEF.md
 opus-orchestrator-universal/
 node_modules/
 .wrangler/
+.playwright-mcp/
