@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новый год — страничка для своих</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1a1230; --bg2:#241640; --card:#2b1d4d; --card2:#33245a; --line:#452f73;
+    --ink:#f4eefb; --muted:#c3b6de; --gold:#ffcf6b; --gold-soft:#ffe3a6;
+    --pink:#ff9bb3; --green:#8fe3b0; --accent:#b89bff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:'Golos Text',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 80% -10%, rgba(255,207,107,.14), transparent 60%),
+      radial-gradient(700px 500px at 0% 0%, rgba(184,155,255,.16), transparent 55%),
+      linear-gradient(160deg,var(--bg),var(--bg2));
+    background-attachment:fixed; line-height:1.55; min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:28px 18px 80px}
+  .lights{
+    height:14px;margin:-6px -18px 22px;
+    background-image:repeating-linear-gradient(90deg,var(--gold) 0 7px,transparent 7px 26px),
+      repeating-linear-gradient(90deg,var(--pink) 13px 20px,transparent 20px 52px);
+    opacity:.85;filter:drop-shadow(0 2px 6px rgba(255,207,107,.4));border-radius:0 0 10px 10px;
+  }
+  header.hero{text-align:center;padding:6px 0 18px}
+  .hero .snow{font-size:30px;letter-spacing:6px;opacity:.9}
+  h1{font-family:'Caveat',cursive;font-weight:700;font-size:clamp(42px,9vw,68px);line-height:1;
+     margin:8px 0 6px;color:var(--gold-soft);text-shadow:0 2px 18px rgba(255,207,107,.25)}
+  .hero p{color:var(--muted);font-size:17px;margin:4px auto 0;max-width:30em}
+  .deadline{display:flex;align-items:center;gap:12px;justify-content:center;
+    background:linear-gradient(135deg,rgba(255,207,107,.16),rgba(255,155,179,.12));
+    border:1px solid rgba(255,207,107,.4);color:var(--gold-soft);
+    padding:12px 16px;border-radius:16px;margin:22px 0 28px;font-weight:600;text-align:center}
+  .deadline b{color:#fff}
+  h2{font-size:21px;margin:34px 0 14px;display:flex;align-items:center;gap:10px}
+  h2 .em{font-size:24px}
+  .tasks{display:grid;gap:14px}
+  .task{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:18px;padding:18px 18px 16px;position:relative;overflow:hidden}
+  .task .n{position:absolute;right:14px;top:8px;font-family:'Caveat',cursive;font-size:46px;
+    color:rgba(184,155,255,.22);font-weight:700}
+  .task h3{margin:0 0 6px;font-size:18px}
+  .task p{margin:0;color:var(--muted);font-size:15px}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:18px;padding:18px}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-weight:600}
+  label:first-child{margin-top:0}
+  input[type=text],textarea{width:100%;background:rgba(14,9,28,.5);border:1px solid var(--line);
+    color:var(--ink);border-radius:12px;padding:11px 13px;font:inherit;font-size:15px;
+    transition:border-color .15s,box-shadow .15s}
+  input[type=text]:focus,textarea:focus{outline:none;border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(255,207,107,.18)}
+  textarea{min-height:74px;resize:vertical}
+  .check{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px;cursor:pointer}
+  .check input{width:20px;height:20px;accent-color:var(--gold);cursor:pointer}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+  button{font:inherit;font-weight:700;font-size:15px;cursor:pointer;border:none;border-radius:12px;
+    padding:11px 20px;color:#2a1a04;background:linear-gradient(135deg,var(--gold),var(--gold-soft));
+    box-shadow:0 6px 18px rgba(255,207,107,.25);transition:transform .08s,filter .15s}
+  button:hover{filter:brightness(1.04)}
+  button:active{transform:translateY(1px)}
+  button[disabled]{opacity:.55;cursor:default;filter:grayscale(.3)}
+  button.ghost{background:transparent;color:var(--muted);box-shadow:none;border:1px solid var(--line);font-weight:600}
+  .hint{font-size:13px;color:var(--muted)}
+  ul.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .item{background:rgba(14,9,28,.35);border:1px solid var(--line);border-radius:14px;
+    padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+  .item .who{font-weight:700;min-width:0}
+  .item .body{flex:1;min-width:0}
+  .item .pref{color:var(--muted);white-space:pre-wrap;word-wrap:break-word}
+  .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;
+    background:rgba(143,227,176,.18);color:var(--green);border:1px solid rgba(143,227,176,.4);margin-left:8px}
+  .pill.lock{background:rgba(184,155,255,.18);color:var(--accent);border-color:rgba(184,155,255,.4)}
+  .mine-tag{font-size:12px;color:var(--gold);font-weight:700;margin-left:8px}
+  .empty{color:var(--muted);font-size:15px;font-style:italic;padding:4px 2px}
+  .mini{display:flex;gap:8px;margin-top:8px}
+  .mini button{padding:6px 12px;font-size:13px}
+  .count{font-size:13px;color:var(--muted);margin:2px 0 12px}
+  /* тайное правило */
+  .rule-card{background:linear-gradient(145deg,rgba(255,207,107,.14),rgba(184,155,255,.12));
+    border:1px solid rgba(255,207,107,.45);border-radius:18px;padding:20px;position:relative}
+  .rule-card .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--gold);font-weight:700}
+  .rule-card h3{font-family:'Caveat',cursive;font-size:34px;margin:4px 0 10px;color:var(--gold-soft)}
+  .rule-card .task-text{font-size:16px;margin:0 0 12px}
+  .rule-card .tip{font-size:14px;color:var(--muted);border-top:1px dashed rgba(255,207,107,.35);padding-top:10px}
+  .secret-warn{font-size:13px;color:var(--pink);margin-top:12px;font-weight:600}
+  .draw-box{text-align:center;padding:10px 0}
+  .draw-box .dice{font-size:46px;display:block;margin-bottom:6px}
+  .mylink{margin-top:14px;font-size:13px;color:var(--muted);word-break:break-all;
+    background:rgba(14,9,28,.4);border:1px solid var(--line);border-radius:10px;padding:10px}
+  footer{text-align:center;color:var(--muted);margin-top:46px;font-size:15px}
+  footer .big{font-family:'Caveat',cursive;font-size:30px;color:var(--gold-soft);display:block;margin-bottom:2px}
+  /* где и когда */
+  .when{display:grid;gap:9px;background:linear-gradient(180deg,var(--card),var(--card2));
+    border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 28px}
+  .when .r{display:flex;gap:11px;align-items:baseline;font-size:15px}
+  .when .r .k{font-size:18px;flex:none;width:22px;text-align:center}
+  .when .r .v{min-width:0;word-wrap:break-word}
+  .when .r .v b{color:#fff}
+  .when .note{color:var(--muted);font-size:14px;margin:0}
+  .countdown{display:inline-block;margin:6px 0 10px;padding:7px 14px;border-radius:999px;
+    background:rgba(255,207,107,.12);border:1px solid rgba(255,207,107,.35);
+    color:var(--gold-soft);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+    background:#120b24;border:1px solid var(--line);color:var(--ink);padding:11px 18px;
+    border-radius:12px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:9;font-size:14px}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lights"></div>
+
+  <header class="hero">
+    <div class="snow">❄ ✦ ❄ ✦ ❄</div>
+    <h1>Хей, ребзя!</h1>
+    <p>Собираемся на Новый год 🎄 Вот всё, что нужно сделать заранее — прямо тут, на этой страничке. Отмечайся внизу, остальные увидят.</p>
+  </header>
+
+  <div class="deadline">
+    <span style="font-size:22px">⏳</span>
+    <span>Дедлайн — <b>до 15 декабря</b>. Выбери блюдо и напиши предпочтения до этой даты 🙏</span>
+  </div>
+
+  <div id="whenWhere"></div>
+
+  <h2><span class="em">📋</span> Что нужно сделать</h2>
+  <div class="tasks">
+    <div class="task">
+      <div class="n">1</div>
+      <h3>🍲 Любимое блюдо</h3>
+      <p>Выбери и приготовь своё любимое блюдо к столу. Если сложно везти — можно приготовить прямо у нас.</p>
+    </div>
+    <div class="task">
+      <div class="n">2</div>
+      <h3>📝 Предпочтения по еде</h3>
+      <p>Напиши, что хочешь и чего точно не хочешь, чтобы я ориентировался при составлении блюд. Смело: «хочу винегрет», «точно без изюма».</p>
+    </div>
+    <div class="task">
+      <div class="n">3</div>
+      <h3>🎬 Презентация года + тайное правило</h3>
+      <p>Сделай презентацию про свой прошедший год. В прошлом году была тема «мой год в числах». А в этом году у каждого будет своё <b>тайное правило</b> — случайное условие, которому надо следовать. Зрители его не знают и в конце попробуют угадать.</p>
+    </div>
+  </div>
+
+  <h2><span class="em">✍️</span> Отметься</h2>
+  <div class="card"><div id="formArea"></div></div>
+
+  <h2><span class="em">🎲</span> Твоё тайное правило</h2>
+  <div class="card"><div id="ruleArea"></div></div>
+
+  <h2><span class="em">🍽</span> Что несём на стол</h2>
+  <div class="count" id="dishCount"></div>
+  <ul class="list" id="dishList"></ul>
+
+  <h2><span class="em">🙆</span> Хочу / не хочу</h2>
+  <ul class="list" id="prefList"></ul>
+
+  <footer>
+    <span class="big">До встречи под ёлкой!</span>
+    <div class="countdown" id="nyCountdown"></div>
+    Если что-то непонятно — пиши мне ✨
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================================
+   СЛОЙ ХРАНИЛИЩА.
+   Сейчас подключён LocalApi — он держит всё в localStorage ОДНОГО браузера.
+   Это заглушка для превью дизайна. Для реальной вечеринки нужно
+   реализовать HttpApi на бэкенде (см. NY-PARTY-BRIEF.md, раздел «API»).
+   Контракт одинаковый, поэтому замена — одна строка в конце файла.
+   ========================================================================= */
+
+const RULES_URL = "secret-rules.json";
+
+/* ---------- Где и когда. Заполни строки — блок появится сам ----------
+   Пустые строки просто не показываются, пустой блок не рисуется вообще.   */
+const EVENT = {
+  date:    "",   // например "31 декабря, вторник"
+  time:    "",   // например "сбор с 19:00, за стол в 21:00"
+  address: "",   // например "ул. Ёлочная 5, кв. 12 (код домофона 12К)"
+  note:    ""    // например "от метро 7 минут пешком, у подъезда есть парковка"
+};
+
+/* ---------- Заглушка: localStorage, только для превью ---------- */
+const LocalApi = (() => {
+  const KEY = "ny_local_board_v1";
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {people:[]}; }
+                       catch(e){ return {people:[]}; } };
+  const write = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} };
+  const wait = (v) => new Promise(r => setTimeout(() => r(v), 120));
+
+  return {
+    async getBoard(){
+      const d = read();
+      return wait({ people: d.people.map(p => ({
+        id:p.id, name:p.name, dish:p.dish, onsite:p.onsite, prefs:p.prefs, hasRule: !!p.ruleId
+      }))});
+    },
+    async savePerson({ token, name, dish, onsite, prefs }){
+      const d = read();
+      let p = token && d.people.find(x => x.token === token);
+      if(!p){ p = { id:"p"+Math.random().toString(36).slice(2,9), token:"t"+Math.random().toString(36).slice(2,12), ruleId:null };
+              d.people.push(p); }
+      Object.assign(p, { name, dish, onsite, prefs });
+      write(d);
+      return wait({ token:p.token, person:{ id:p.id, name:p.name, dish:p.dish, onsite:p.onsite, prefs:p.prefs, hasRule:!!p.ruleId } });
+    },
+    async removePerson({ token }){
+      const d = read(); d.people = d.people.filter(x => x.token !== token); write(d); return wait({ ok:true });
+    },
+    async getMe({ token }){
+      const d = read(); const p = d.people.find(x => x.token === token);
+      if(!p) return wait({ person:null, ruleId:null });
+      return wait({ person:{ id:p.id, name:p.name, dish:p.dish, onsite:p.onsite, prefs:p.prefs, hasRule:!!p.ruleId },
+                    ruleId: p.ruleId });
+    },
+    async drawRule({ token }){
+      const d = read(); const p = d.people.find(x => x.token === token);
+      if(!p) return wait({ error:"no_person" });
+      if(p.ruleId) return wait({ ruleId:p.ruleId });
+      const taken = new Set(d.people.map(x => x.ruleId).filter(Boolean));
+      let pool = ALL_RULES.map(r => r.id).filter(id => !taken.has(id));
+      if(!pool.length) pool = ALL_RULES.map(r => r.id);       // пул кончился — разрешаем повторы
+      p.ruleId = pool[Math.floor(Math.random() * pool.length)];
+      write(d);
+      return wait({ ruleId:p.ruleId });
+    }
+  };
+})();
+
+/* ---------- Реальный бэкенд: Cloudflare Worker + D1 (см. папку worker/) ---------- */
+const API_BASE = "https://ny-2026-api.markinbrayn.workers.dev";
+const HttpApi = {
+  async _call(path, body){
+    const res = await fetch(API_BASE + path, {
+      method: body ? "POST" : "GET",
+      headers: { "Content-Type": "text/plain;charset=utf-8" }, // без preflight
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if(!res.ok) throw new Error("http_" + res.status);
+    return res.json();
+  },
+  getBoard(){ return this._call("/board"); },
+  getMe(p){ return this._call("/me", p); },
+  savePerson(p){ return this._call("/person", p); },
+  removePerson(p){ return this._call("/person/remove", p); },
+  drawRule(p){ return this._call("/rule/draw", p); }
+};
+
+/* ========================= ПРИЛОЖЕНИЕ ========================= */
+let ALL_RULES = [];
+let API = HttpApi;         // LocalApi оставлен рядом — только для превью дизайна без сети
+let board = { people: [] };
+let myToken = null;
+let myRuleId = null;
+let editing = false;
+
+const $ = (id) => document.getElementById(id);
+
+function el(tag, props, kids){
+  const n = document.createElement(tag);
+  if(props) for(const k in props){
+    if(k === "text") n.textContent = props[k];
+    else if(k === "class") n.className = props[k];
+    else n.setAttribute(k, props[k]);
+  }
+  (kids || []).forEach(c => c && n.appendChild(c));
+  return n;
+}
+
+let toastT;
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function loadToken(){
+  const fromUrl = new URLSearchParams(location.search).get("me");
+  if(fromUrl){ saveToken(fromUrl); return fromUrl; }
+  try { return localStorage.getItem("ny_token"); } catch(e){ return null; }
+}
+function saveToken(t){ try { localStorage.setItem("ny_token", t); } catch(e){} }
+function clearToken(){ try { localStorage.removeItem("ny_token"); } catch(e){} }
+
+/* ---------------------------- форма ---------------------------- */
+function renderForm(){
+  const area = $("formArea"); area.textContent = "";
+  const mine = window.__mePerson;
+
+  if(mine && !editing){
+    area.appendChild(el("div", {}, [
+      document.createTextNode("Ты отметил(а)ся как "),
+      el("b", { text: mine.name }),
+      document.createTextNode(" 🎉")
+    ]));
+    const box = el("div", { class:"item" }, [
+      el("div", { class:"body" }, [
+        el("div", { text: mine.dish ? "🍲 " + mine.dish : "Блюдо пока не выбрано" }),
+        mine.onsite ? el("div", { class:"hint", text:"готовлю у хозяев" }) : null,
+        mine.prefs ? el("div", { class:"pref", text:"📝 " + mine.prefs }) : null
+      ])
+    ]);
+    box.style.marginTop = "12px";
+    area.appendChild(box);
+
+    const b1 = el("button", { class:"ghost", text:"Изменить" });
+    const b2 = el("button", { class:"ghost", text:"Убрать себя" });
+    b1.onclick = () => { editing = true; renderForm(); };
+    b2.onclick = () => removeMe(b2);
+    area.appendChild(el("div", { class:"mini" }, [b1, b2]));
+
+    const link = location.origin + location.pathname + "?me=" + encodeURIComponent(myToken);
+    area.appendChild(el("div", { class:"mylink", text:"Твоя личная ссылка (сохрани, чтобы открыть с другого устройства и не потерять правило): " + link }));
+    return;
+  }
+
+  const name  = el("input", { type:"text", placeholder:"Как тебя зовут" });
+  const dish  = el("input", { type:"text", placeholder:"Например: оливье / тирамису / запечённая утка" });
+  const prefs = el("textarea", { placeholder:"Хочу… / Точно не хочу…" });
+  const chk   = el("input", { type:"checkbox" });
+  if(mine){ name.value = mine.name || ""; dish.value = mine.dish || "";
+            prefs.value = mine.prefs || ""; chk.checked = !!mine.onsite; }
+
+  area.appendChild(el("label", { text:"Имя" }));            area.appendChild(name);
+  area.appendChild(el("label", { text:"Любимое блюдо" }));  area.appendChild(dish);
+  area.appendChild(el("label", { class:"check" }, [chk, el("span", { text:"Сложно везти — приготовлю у вас 🏠" })]));
+  area.appendChild(el("label", { text:"Предпочтения по еде" })); area.appendChild(prefs);
+
+  const save = el("button", { text: mine ? "Обновить" : "Сохранить" });
+  const row  = el("div", { class:"row" }, [save]);
+  if(mine){
+    const cancel = el("button", { class:"ghost", text:"Отмена" });
+    cancel.onclick = () => { editing = false; renderForm(); };
+    row.appendChild(cancel);
+  }
+  row.appendChild(el("span", { class:"hint", text:"Сохранится для всех" }));
+  area.appendChild(row);
+
+  save.onclick = () => submit(save, {
+    name: name.value.trim(), dish: dish.value.trim(),
+    prefs: prefs.value.trim(), onsite: chk.checked
+  });
+}
+
+async function submit(btn, data){
+  if(!data.name){ toast("Напиши имя 🙂"); return; }
+  btn.disabled = true;
+  try{
+    const r = await API.savePerson({ token: myToken, ...data });
+    myToken = r.token; saveToken(myToken);
+    window.__mePerson = r.person;
+    editing = false;
+    await refresh();
+    toast("Записал(а) тебя 🎉");
+  }catch(e){ toast("Не удалось сохранить, попробуй ещё раз"); }
+  btn.disabled = false;
+}
+
+async function removeMe(btn){
+  btn.disabled = true;
+  try{
+    await API.removePerson({ token: myToken });
+    clearToken(); myToken = null; myRuleId = null; window.__mePerson = null;
+    await refresh(); toast("Убрал(а) тебя");
+  }catch(e){ toast("Не получилось"); }
+  btn.disabled = false;
+}
+
+/* ------------------------ тайное правило ------------------------ */
+function renderRule(){
+  const area = $("ruleArea"); area.textContent = "";
+  const mine = window.__mePerson;
+
+  if(!mine){
+    area.appendChild(el("div", { class:"hint", text:"Сначала отметься выше — правило привяжется к твоему имени." }));
+    return;
+  }
+
+  if(!myRuleId){
+    const box = el("div", { class:"draw-box" });
+    box.appendChild(el("span", { class:"dice", text:"🎲" }));
+    box.appendChild(el("div", { text:"Вытяни своё тайное правило. Оно привяжется к тебе навсегда — перевытянуть нельзя." }));
+    const b = el("button", { text:"Вытянуть правило" });
+    b.onclick = () => draw(b);
+    box.appendChild(el("div", { class:"row", style:"justify-content:center" }, [b]));
+    area.appendChild(box);
+    return;
+  }
+
+  const rule = ALL_RULES.find(r => r.id === myRuleId);
+  if(!rule){ area.appendChild(el("div", { class:"hint", text:"Правило вытянуто, но его не удалось загрузить." })); return; }
+
+  const card = el("div", { class:"rule-card" }, [
+    el("div", { class:"kicker", text:"твоё тайное правило · " + rule.kind }),
+    el("h3",  { text: rule.title }),
+    el("p",   { class:"task-text", text: rule.task }),
+    el("div", { class:"tip", text:"Как не спалиться: " + rule.hint }),
+    el("div", { class:"secret-warn", text:"🤫 Никому не показывай — остальные будут угадывать его в конце твоего выступления." })
+  ]);
+  area.appendChild(card);
+}
+
+async function draw(btn){
+  btn.disabled = true;
+  try{
+    const r = await API.drawRule({ token: myToken });
+    if(r.error){ toast("Сначала отметься"); btn.disabled = false; return; }
+    myRuleId = r.ruleId;
+    await refresh();
+    toast("Правило твоё 🤫");
+  }catch(e){ toast("Не получилось вытянуть, попробуй ещё раз"); }
+  btn.disabled = false;
+}
+
+/* --------------------------- списки --------------------------- */
+function plural(n, one, few, many){
+  const m = n % 100, d = n % 10;
+  if(m >= 11 && m <= 14) return many;
+  if(d === 1) return one;
+  if(d >= 2 && d <= 4) return few;
+  return many;
+}
+
+function renderLists(){
+  const ul = $("dishList"), cnt = $("dishCount");
+  ul.textContent = "";
+  if(!board.people.length){
+    ul.appendChild(el("li", { class:"empty", text:"Пока никто не отметился — будь первым 🥂" }));
+    cnt.textContent = "";
+  } else {
+    cnt.textContent = board.people.length + " " + plural(board.people.length, "человек", "человека", "человек") + " в списке";
+    board.people.forEach(p => {
+      const body = el("div", { class:"body" }, [
+        el("div", { text: p.dish ? p.dish : "— блюдо пока не выбрано" })
+      ]);
+      if(p.onsite) body.firstChild.appendChild(el("span", { class:"pill", text:"готовит у хозяев" }));
+      if(p.hasRule) body.appendChild(el("div", { class:"hint" }, [
+        el("span", { class:"pill lock", text:"🔒 правило вытянуто" })
+      ]));
+      const who = el("div", { class:"who" }, [document.createTextNode(p.name || "Кто-то")]);
+      if(window.__mePerson && p.id === window.__mePerson.id) who.appendChild(el("span", { class:"mine-tag", text:"· ты" }));
+      ul.appendChild(el("li", { class:"item" }, [who, body]));
+    });
+  }
+
+  const pl = $("prefList"); pl.textContent = "";
+  const withPrefs = board.people.filter(p => p.prefs);
+  if(!withPrefs.length){
+    pl.appendChild(el("li", { class:"empty", text:"Предпочтений пока нет. Хочешь винегрет? Напиши 👆" }));
+  } else {
+    withPrefs.forEach(p => pl.appendChild(el("li", { class:"item" }, [
+      el("div", { class:"who", text:(p.name || "Кто-то") + ":" }),
+      el("div", { class:"body" }, [el("div", { class:"pref", text:p.prefs })])
+    ])));
+  }
+}
+
+/* ------------------------- где и когда ------------------------- */
+function renderWhen(){
+  const area = $("whenWhere");
+  const rows = [
+    ["📅", EVENT.date],
+    ["🕗", EVENT.time],
+    ["📍", EVENT.address]
+  ].filter(r => r[1] && r[1].trim());
+  if(!rows.length && !(EVENT.note || "").trim()) return;   // нечего показывать
+
+  const box = el("div", { class:"when" });
+  rows.forEach(([k, v]) => box.appendChild(el("div", { class:"r" }, [
+    el("span", { class:"k", text:k }),
+    el("span", { class:"v" }, [el("b", { text:v })])
+  ])));
+  if((EVENT.note || "").trim()) box.appendChild(el("p", { class:"note", text:EVENT.note }));
+  area.appendChild(box);
+}
+
+/* ------------------- отсчёт до Нового года ------------------- */
+function nextNewYear(){
+  const now = new Date();
+  const jan1 = new Date(now.getFullYear(), 0, 1, 0, 0, 0, 0);
+  return now < jan1 ? jan1 : new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0, 0);
+}
+
+function startCountdown(){
+  const node = $("nyCountdown");
+  const pad = (n) => String(n).padStart(2, "0");
+  const tick = () => {
+    const left = nextNewYear() - new Date();
+    if(left <= 0){ node.textContent = "С Новым годом! 🥂"; return; }
+    const d = Math.floor(left / 86400000);
+    const h = Math.floor(left / 3600000) % 24;
+    const m = Math.floor(left / 60000) % 60;
+    const s = Math.floor(left / 1000) % 60;
+    node.textContent = d
+      ? "⏱ До Нового года " + d + " " + plural(d, "день", "дня", "дней") + " " + pad(h) + ":" + pad(m) + ":" + pad(s)
+      : "⏱ До Нового года " + pad(h) + ":" + pad(m) + ":" + pad(s);
+  };
+  tick();
+  setInterval(tick, 1000);
+}
+
+/* --------------------------- загрузка --------------------------- */
+async function refresh(){
+  try{
+    board = await API.getBoard();
+  }catch(e){
+    toast("Не получилось связаться с сервером — попробуй обновить страницу");
+  }
+  if(myToken){
+    try{
+      const r = await API.getMe({ token: myToken });
+      window.__mePerson = r.person;        // null, если токен протух
+      myRuleId = r.ruleId;
+      if(!r.person){ clearToken(); myToken = null; }
+    }catch(e){}
+  }
+  renderForm(); renderRule(); renderLists();
+}
+
+/* Тихо подтягиваем общие списки, чтобы чужие ответы появлялись без F5.
+   Форму и блок правила специально НЕ трогаем — иначе можно стереть
+   то, что человек прямо сейчас набирает. */
+async function pollBoard(){
+  if(document.hidden) return;
+  try{
+    board = await API.getBoard();
+    renderLists();
+  }catch(e){}
+}
+
+async function init(){
+  myToken = loadToken();
+  renderWhen();
+  startCountdown();
+  renderForm(); renderRule(); renderLists();
+  try{
+    const res = await fetch(RULES_URL);
+    ALL_RULES = (await res.json()).rules || [];
+  }catch(e){
+    toast("Не удалось загрузить список правил");
+  }
+  await refresh();
+  setInterval(pollBoard, 20000);
+  document.addEventListener("visibilitychange", () => { if(!document.hidden) pollBoard(); });
+}
+init();
+</script>
+</body>
+</html>

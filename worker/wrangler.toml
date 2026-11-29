@@ -1,0 +1,12 @@
+name = "ny-2026-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ny-2026"
+database_id = "37ec6e06-8d22-4b1a-b237-27a0bd729ff7"
+
+[observability]
+enabled = true
