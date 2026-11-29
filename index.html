@@ -141,6 +141,19 @@
     border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s4);
   }
 
+  /* --------------------------- деньги: шаги --------------------------- */
+  .steps{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3);counter-reset:step}
+  .steps li{display:flex;gap:12px;text-wrap:pretty}
+  .steps li::before{
+    counter-increment:step;content:counter(step);
+    flex:none;width:25px;height:25px;margin-top:1px;border-radius:50%;
+    display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1;
+    color:var(--gold-lt);background:rgba(255,200,92,.12);
+    border:1px solid rgba(255,200,92,.34);
+  }
+  .money-note{margin:var(--s3) 0 0;padding-top:var(--s3);color:var(--muted);font-size:15px;
+              border-top:1px dashed var(--line-soft);text-wrap:pretty}
+
   /* ------------------------------ форма ------------------------------ */
   .f{margin-top:var(--s3)}
   .f:first-child{margin-top:0}
@@ -338,6 +351,16 @@
       <h3>🎬 Презентация года</h3>
       <p>Расскажи про свой год — в прошлый раз темой были числа. Теперь у каждого своё <b>тайное правило</b>: случайное условие, которому надо следовать. Зрители его не знают и угадывают в конце.</p>
     </div>
+  </div>
+
+  <h2><span class="em" aria-hidden="true">💸</span> Ну чё там с деньгами?</h2>
+  <div class="card">
+    <ol class="steps">
+      <li>Покупаешь то, что хочешь сам, и то, что я поручу.</li>
+      <li>Пишешь мне, сколько всего потратил.</li>
+      <li>После праздника делаю перерасчёт — скидываешь или возвращаешь разницу.</li>
+    </ol>
+    <p class="money-note">Чек присылать не надо — хватит общей суммы.</p>
   </div>
 
   <h2><span class="em" aria-hidden="true">✍️</span> Отметься</h2>
