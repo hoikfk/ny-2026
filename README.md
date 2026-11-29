@@ -50,11 +50,26 @@
 `Access-Control-Allow-Origin` выдаётся только для `https://hoikfk.github.io` и localhost.
 
 ```
-POST /person        {token?, name, dish, onsite, prefs} -> {token, person}
+POST /person        {token?, name, dish, onsite, prefs,
+                     hookah, hookahFlavors, booze, boozePrefs, extra}
+                                                        -> {token, person}
 POST /me            {token}                             -> {person|null, ruleId|null}
-GET  /board                                             -> {people:[{id,name,dish,onsite,prefs,hasRule}]}
+GET  /board                                             -> {people:[...], extraCount}
 POST /person/remove {token}                             -> {ok:true}
 POST /rule/draw     {token}                             -> {ruleId} | {error:"no_person"}
+```
+
+`person` в `/me` и `/person` содержит `extra`; в `/board` этого поля нет — вместо него
+общий `extraCount`.
+
+## Почему «extra» не показывается пофамильно
+
+Страница открыта всем, у кого есть ссылка. Отметка «кое-что поинтереснее» рядом с именем
+на публичной странице — лишний риск для гостя, поэтому `/board` её не отдаёт вообще:
+наружу уходит только количество. Имена смотрит хозяин прямо в базе:
+
+```bash
+npx wrangler d1 execute ny-2026 --remote --command "SELECT name FROM people WHERE extra = 1"
 ```
 
 ## Деплой

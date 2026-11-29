@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>Новый год — страничка для своих</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.92em' font-size='92'>🎄</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -110,6 +111,13 @@
   .when .r .v{min-width:0;word-wrap:break-word}
   .when .r .v b{color:#fff}
   .when .note{color:var(--muted);font-size:14px;margin:0}
+  .when a{color:var(--gold-soft);text-decoration:underline;text-underline-offset:3px}
+  .when a:hover{color:var(--gold)}
+  .when .early{border-top:1px dashed var(--line);padding-top:9px;color:var(--muted)}
+  .when .early .v{font-size:14px}
+  .sub{margin-top:2px;padding-left:30px;border-left:2px solid var(--line)}
+  .sub label{margin-top:8px}
+  .extra-check{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
   .countdown{display:inline-block;margin:6px 0 10px;padding:7px 14px;border-radius:999px;
     background:rgba(255,207,107,.12);border:1px solid rgba(255,207,107,.35);
     color:var(--gold-soft);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -154,6 +162,11 @@
       <h3>🎬 Презентация года + тайное правило</h3>
       <p>Сделай презентацию про свой прошедший год. В прошлом году была тема «мой год в числах». А в этом году у каждого будет своё <b>тайное правило</b> — случайное условие, которому надо следовать. Зрители его не знают и в конце попробуют угадать.</p>
     </div>
+    <div class="task">
+      <div class="n">4</div>
+      <h3>💨 Кальян и напитки</h3>
+      <p>Кальян будет. Отметься внизу, будешь ли курить и какие вкусы любишь, а заодно пьёшь ли и что именно — чтобы я закупился по уму, а не наугад.</p>
+    </div>
   </div>
 
   <h2><span class="em">✍️</span> Отметься</h2>
@@ -168,6 +181,10 @@
 
   <h2><span class="em">🙆</span> Хочу / не хочу</h2>
   <ul class="list" id="prefList"></ul>
+
+  <h2><span class="em">💨</span> Кальян и напитки</h2>
+  <ul class="list" id="funList"></ul>
+  <div class="count" id="extraCount"></div>
 
   <footer>
     <span class="big">До встречи под ёлкой!</span>
@@ -192,10 +209,13 @@ const RULES_URL = "secret-rules.json";
 /* ---------- Где и когда. Заполни строки — блок появится сам ----------
    Пустые строки просто не показываются, пустой блок не рисуется вообще.   */
 const EVENT = {
-  date:    "",   // например "31 декабря, вторник"
-  time:    "",   // например "сбор с 19:00, за стол в 21:00"
-  address: "",   // например "ул. Ёлочная 5, кв. 12 (код домофона 12К)"
-  note:    ""    // например "от метро 7 минут пешком, у подъезда есть парковка"
+  date:       "31 декабря",
+  time:       "общий сбор в 17:00",
+  early:      "Кто хочет помочь с подготовкой — приезжай 30 декабря, в любое время",
+  address:    "Hornoměcholupská 653/174",
+  addressUrl: "https://www.google.com/maps/search/?api=1&query=" +
+              encodeURIComponent("Hornoměcholupská 653/174"),
+  note:       ""
 };
 
 /* ---------- Заглушка: localStorage, только для превью ---------- */
@@ -209,18 +229,26 @@ const LocalApi = (() => {
   return {
     async getBoard(){
       const d = read();
-      return wait({ people: d.people.map(p => ({
-        id:p.id, name:p.name, dish:p.dish, onsite:p.onsite, prefs:p.prefs, hasRule: !!p.ruleId
-      }))});
+      return wait({
+        people: d.people.map(p => ({
+          id:p.id, name:p.name, dish:p.dish, onsite:p.onsite, prefs:p.prefs,
+          hookah:!!p.hookah, hookahFlavors:p.hookahFlavors || "",
+          booze:!!p.booze, boozePrefs:p.boozePrefs || "",
+          hasRule: !!p.ruleId          // extra наружу не отдаём, как и на сервере
+        })),
+        extraCount: d.people.filter(p => p.extra).length
+      });
     },
-    async savePerson({ token, name, dish, onsite, prefs }){
+    async savePerson({ token, name, dish, onsite, prefs, hookah, hookahFlavors, booze, boozePrefs, extra }){
       const d = read();
       let p = token && d.people.find(x => x.token === token);
       if(!p){ p = { id:"p"+Math.random().toString(36).slice(2,9), token:"t"+Math.random().toString(36).slice(2,12), ruleId:null };
               d.people.push(p); }
-      Object.assign(p, { name, dish, onsite, prefs });
+      Object.assign(p, { name, dish, onsite, prefs,
+                         hookah:!!hookah, hookahFlavors:hookahFlavors || "",
+                         booze:!!booze, boozePrefs:boozePrefs || "", extra:!!extra });
       write(d);
-      return wait({ token:p.token, person:{ id:p.id, name:p.name, dish:p.dish, onsite:p.onsite, prefs:p.prefs, hasRule:!!p.ruleId } });
+      return wait({ token:p.token, person:{ ...p, hasRule:!!p.ruleId } });
     },
     async removePerson({ token }){
       const d = read(); d.people = d.people.filter(x => x.token !== token); write(d); return wait({ ok:true });
@@ -228,8 +256,7 @@ const LocalApi = (() => {
     async getMe({ token }){
       const d = read(); const p = d.people.find(x => x.token === token);
       if(!p) return wait({ person:null, ruleId:null });
-      return wait({ person:{ id:p.id, name:p.name, dish:p.dish, onsite:p.onsite, prefs:p.prefs, hasRule:!!p.ruleId },
-                    ruleId: p.ruleId });
+      return wait({ person:{ ...p, hasRule:!!p.ruleId }, ruleId: p.ruleId });
     },
     async drawRule({ token }){
       const d = read(); const p = d.people.find(x => x.token === token);
@@ -315,7 +342,12 @@ function renderForm(){
       el("div", { class:"body" }, [
         el("div", { text: mine.dish ? "🍲 " + mine.dish : "Блюдо пока не выбрано" }),
         mine.onsite ? el("div", { class:"hint", text:"готовлю у хозяев" }) : null,
-        mine.prefs ? el("div", { class:"pref", text:"📝 " + mine.prefs }) : null
+        mine.prefs ? el("div", { class:"pref", text:"📝 " + mine.prefs }) : null,
+        mine.hookah ? el("div", { class:"pref",
+          text:"💨 кальян" + (mine.hookahFlavors ? ": " + mine.hookahFlavors : "") }) : null,
+        mine.booze ? el("div", { class:"pref",
+          text:"🍷 алкоголь" + (mine.boozePrefs ? ": " + mine.boozePrefs : "") }) : null,
+        mine.extra ? el("div", { class:"pref", text:"🌿 и кое-что поинтереснее" }) : null
       ])
     ]);
     box.style.marginTop = "12px";
@@ -336,13 +368,46 @@ function renderForm(){
   const dish  = el("input", { type:"text", placeholder:"Например: оливье / тирамису / запечённая утка" });
   const prefs = el("textarea", { placeholder:"Хочу… / Точно не хочу…" });
   const chk   = el("input", { type:"checkbox" });
+  const hooky = el("input", { type:"checkbox" });
+  const hflav = el("input", { type:"text", placeholder:"Например: двойное яблоко, виноград, мята" });
+  const booze = el("input", { type:"checkbox" });
+  const bpref = el("input", { type:"text", placeholder:"Например: сухое красное, без текилы" });
+  const extra = el("input", { type:"checkbox" });
   if(mine){ name.value = mine.name || ""; dish.value = mine.dish || "";
-            prefs.value = mine.prefs || ""; chk.checked = !!mine.onsite; }
+            prefs.value = mine.prefs || ""; chk.checked = !!mine.onsite;
+            hooky.checked = !!mine.hookah; hflav.value = mine.hookahFlavors || "";
+            booze.checked = !!mine.booze;  bpref.value = mine.boozePrefs || "";
+            extra.checked = !!mine.extra; }
 
   area.appendChild(el("label", { text:"Имя" }));            area.appendChild(name);
   area.appendChild(el("label", { text:"Любимое блюдо" }));  area.appendChild(dish);
   area.appendChild(el("label", { class:"check" }, [chk, el("span", { text:"Сложно везти — приготовлю у вас 🏠" })]));
   area.appendChild(el("label", { text:"Предпочтения по еде" })); area.appendChild(prefs);
+
+  // поле вкусов/напитков показываем, только если человек отметил, что будет
+  const follow = (box, field) => {
+    const sync = () => { field.style.display = box.checked ? "" : "none"; };
+    box.addEventListener("change", sync); sync();
+  };
+
+  area.appendChild(el("label", { text:"Кальян" }));
+  area.appendChild(el("label", { class:"check" }, [hooky, el("span", { text:"Буду курить кальян 💨" })]));
+  const hflavWrap = el("div", { class:"sub" }, [
+    el("label", { text:"Любимые вкусы" }), hflav
+  ]);
+  area.appendChild(hflavWrap); follow(hooky, hflavWrap);
+
+  area.appendChild(el("label", { text:"Алкоголь" }));
+  area.appendChild(el("label", { class:"check" }, [booze, el("span", { text:"Буду пить 🍷" })]));
+  const bprefWrap = el("div", { class:"sub" }, [
+    el("label", { text:"Что любишь / чего точно не надо" }), bpref
+  ]);
+  area.appendChild(bprefWrap); follow(booze, bprefWrap);
+
+  area.appendChild(el("label", { class:"check extra-check" }, [extra,
+    el("span", { text:"🌿 Буду и кое-что поинтереснее" })]));
+  area.appendChild(el("div", { class:"hint",
+    text:"Если понимаешь, о чём речь — отметься, скоординируемся отдельно. На странице это видно только числом, без имён." }));
 
   const save = el("button", { text: mine ? "Обновить" : "Сохранить" });
   const row  = el("div", { class:"row" }, [save]);
@@ -356,7 +421,10 @@ function renderForm(){
 
   save.onclick = () => submit(save, {
     name: name.value.trim(), dish: dish.value.trim(),
-    prefs: prefs.value.trim(), onsite: chk.checked
+    prefs: prefs.value.trim(), onsite: chk.checked,
+    hookah: hooky.checked, hookahFlavors: hooky.checked ? hflav.value.trim() : "",
+    booze: booze.checked,  boozePrefs:    booze.checked ? bpref.value.trim() : "",
+    extra: extra.checked
   });
 }
 
@@ -471,24 +539,58 @@ function renderLists(){
       el("div", { class:"body" }, [el("div", { class:"pref", text:p.prefs })])
     ])));
   }
+
+  /* Кальян и напитки. «Кое-что поинтереснее» — только счётчиком:
+     страница публичная, имена рядом с такой отметкой светить нельзя. */
+  const fl = $("funList"); fl.textContent = "";
+  const fun = board.people.filter(p => p.hookah || p.booze);
+  if(!fun.length){
+    fl.appendChild(el("li", { class:"empty", text:"Пока никто не отметился. Будет кальян — скажи, какие вкусы любишь 💨" }));
+  } else {
+    fun.forEach(p => {
+      const body = el("div", { class:"body" });
+      if(p.hookah) body.appendChild(el("div", { class:"pref",
+        text:"💨 " + (p.hookahFlavors || "кальян — без особых пожеланий") }));
+      if(p.booze) body.appendChild(el("div", { class:"pref",
+        text:"🍷 " + (p.boozePrefs || "пьёт — без особых пожеланий") }));
+      fl.appendChild(el("li", { class:"item" }, [
+        el("div", { class:"who", text:(p.name || "Кто-то") + ":" }), body
+      ]));
+    });
+  }
+
+  const n = board.extraCount || 0;
+  $("extraCount").textContent = n
+    ? "🌿 Кое-что поинтереснее отметили: " + n + " " + plural(n, "человек", "человека", "человек") + " (имена видит только хозяин)"
+    : "";
 }
 
 /* ------------------------- где и когда ------------------------- */
 function renderWhen(){
   const area = $("whenWhere");
-  const rows = [
-    ["📅", EVENT.date],
-    ["🕗", EVENT.time],
-    ["📍", EVENT.address]
-  ].filter(r => r[1] && r[1].trim());
-  if(!rows.length && !(EVENT.note || "").trim()) return;   // нечего показывать
+  const has = (v) => v && v.trim();
+  const rows = [["📅", EVENT.date], ["🕗", EVENT.time], ["📍", EVENT.address]].filter(r => has(r[1]));
+  if(!rows.length && !has(EVENT.early) && !has(EVENT.note)) return;   // нечего показывать
 
   const box = el("div", { class:"when" });
-  rows.forEach(([k, v]) => box.appendChild(el("div", { class:"r" }, [
-    el("span", { class:"k", text:k }),
-    el("span", { class:"v" }, [el("b", { text:v })])
-  ])));
-  if((EVENT.note || "").trim()) box.appendChild(el("p", { class:"note", text:EVENT.note }));
+  rows.forEach(([k, v]) => {
+    let value;
+    if(k === "📍" && has(EVENT.addressUrl)){
+      value = el("a", { href:EVENT.addressUrl, target:"_blank", rel:"noopener noreferrer" },
+                     [el("b", { text:v })]);
+    } else {
+      value = el("b", { text:v });
+    }
+    box.appendChild(el("div", { class:"r" }, [
+      el("span", { class:"k", text:k }),
+      el("span", { class:"v" }, [value])
+    ]));
+  });
+  if(has(EVENT.early)) box.appendChild(el("div", { class:"r early" }, [
+    el("span", { class:"k", text:"🤝" }),
+    el("span", { class:"v", text:EVENT.early })
+  ]));
+  if(has(EVENT.note)) box.appendChild(el("p", { class:"note", text:EVENT.note }));
   area.appendChild(box);
 }
 

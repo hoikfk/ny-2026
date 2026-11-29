@@ -1,13 +1,20 @@
 -- Новогодняя страничка: схема D1
 -- people: гости. token — личный секрет, НИКОГДА не уходит в /board.
+-- extra = «кое-что поинтереснее». Пофамильно наружу НЕ отдаётся: /board
+-- возвращает только счётчик. Страница публичная, имена тут светить нельзя.
 CREATE TABLE IF NOT EXISTS people (
-  id         TEXT PRIMARY KEY,
-  token      TEXT NOT NULL UNIQUE,
-  name       TEXT NOT NULL,
-  dish       TEXT NOT NULL DEFAULT '',
-  onsite     INTEGER NOT NULL DEFAULT 0,
-  prefs      TEXT NOT NULL DEFAULT '',
-  created_at INTEGER NOT NULL
+  id             TEXT PRIMARY KEY,
+  token          TEXT NOT NULL UNIQUE,
+  name           TEXT NOT NULL,
+  dish           TEXT NOT NULL DEFAULT '',
+  onsite         INTEGER NOT NULL DEFAULT 0,
+  prefs          TEXT NOT NULL DEFAULT '',
+  hookah         INTEGER NOT NULL DEFAULT 0,
+  hookah_flavors TEXT NOT NULL DEFAULT '',
+  booze          INTEGER NOT NULL DEFAULT 0,
+  booze_prefs    TEXT NOT NULL DEFAULT '',
+  extra          INTEGER NOT NULL DEFAULT 0,
+  created_at     INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_people_created ON people(created_at);
 

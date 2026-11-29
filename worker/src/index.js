@@ -12,7 +12,7 @@
 
 const MAX_BODY = 8 * 1024; // байт, защита от мусора
 const MAX_PEOPLE = 200;
-const LIM = { name: 60, dish: 140, prefs: 800 };
+const LIM = { name: 60, dish: 140, prefs: 800, hookahFlavors: 200, boozePrefs: 300 };
 
 /* ----------------------------- CORS ----------------------------- */
 // Страница живёт на GitHub Pages; локальные адреса — для проверки сценария.
@@ -68,15 +68,28 @@ async function readBody(request) {
   return data;
 }
 
-// person в том виде, в котором его ждёт клиент
+// person для самого человека (/me, /person) — со своим «extra»
 const shapePerson = (row, hasRule) => ({
   id: row.id,
   name: row.name,
   dish: row.dish,
   onsite: !!row.onsite,
   prefs: row.prefs,
+  hookah: !!row.hookah,
+  hookahFlavors: row.hookah_flavors !== undefined ? row.hookah_flavors : row.hookahFlavors,
+  booze: !!row.booze,
+  boozePrefs: row.booze_prefs !== undefined ? row.booze_prefs : row.boozePrefs,
+  extra: !!row.extra,
   hasRule: !!hasRule,
 });
+
+// person для общего списка — БЕЗ «extra». Страница публичная: отметка
+// «кое-что поинтереснее» рядом с именем наружу не уходит, только счётчиком.
+const shapePublic = (row) => {
+  const p = shapePerson(row, row.has_rule);
+  delete p.extra;
+  return p;
+};
 
 async function myRuleId(db, token) {
   const row = await db
@@ -88,24 +101,32 @@ async function myRuleId(db, token) {
 
 /* --------------------------- эндпоинты --------------------------- */
 
-// GET /board -> {people:[{id,name,dish,onsite,prefs,hasRule}]}
+// GET /board -> {people:[...без extra...], extraCount}
 async function getBoard(db, origin) {
   const { results } = await db
     .prepare(
       `SELECT p.id, p.name, p.dish, p.onsite, p.prefs,
+              p.hookah, p.hookah_flavors, p.booze, p.booze_prefs,
               EXISTS(SELECT 1 FROM rule_slots s WHERE s.claimed_by = p.token) AS has_rule
          FROM people p
         ORDER BY p.created_at ASC`
     )
     .all();
-  return json({ people: (results || []).map((r) => shapePerson(r, r.has_rule)) }, origin);
+  const extra = await db.prepare("SELECT COUNT(*) AS n FROM people WHERE extra = 1").first();
+  return json(
+    { people: (results || []).map(shapePublic), extraCount: extra ? extra.n : 0 },
+    origin
+  );
 }
 
 // POST /me {token} -> {person|null, ruleId|null}
 async function postMe(db, body, origin) {
   if (!isToken(body.token)) return json({ person: null, ruleId: null }, origin);
   const row = await db
-    .prepare("SELECT id, name, dish, onsite, prefs FROM people WHERE token = ?1")
+    .prepare(
+      `SELECT id, name, dish, onsite, prefs, hookah, hookah_flavors, booze, booze_prefs, extra
+         FROM people WHERE token = ?1`
+    )
     .bind(body.token)
     .first();
   if (!row) return json({ person: null, ruleId: null }, origin);
@@ -120,6 +141,12 @@ async function postPerson(db, body, origin) {
   const dish = clean(body.dish, LIM.dish);
   const prefs = clean(body.prefs, LIM.prefs);
   const onsite = body.onsite ? 1 : 0;
+  const hookah = body.hookah ? 1 : 0;
+  const hookahFlavors = clean(body.hookahFlavors, LIM.hookahFlavors);
+  const booze = body.booze ? 1 : 0;
+  const boozePrefs = clean(body.boozePrefs, LIM.boozePrefs);
+  const extra = body.extra ? 1 : 0;
+  const fields = { name, dish, onsite, prefs, hookah, hookahFlavors, booze, boozePrefs, extra };
 
   // известный токен -> обновляем свою запись
   if (isToken(body.token)) {
@@ -129,15 +156,17 @@ async function postPerson(db, body, origin) {
       .first();
     if (existing) {
       await db
-        .prepare("UPDATE people SET name=?2, dish=?3, onsite=?4, prefs=?5 WHERE token=?1")
-        .bind(body.token, name, dish, onsite, prefs)
+        .prepare(
+          `UPDATE people
+              SET name=?2, dish=?3, onsite=?4, prefs=?5,
+                  hookah=?6, hookah_flavors=?7, booze=?8, booze_prefs=?9, extra=?10
+            WHERE token=?1`
+        )
+        .bind(body.token, name, dish, onsite, prefs, hookah, hookahFlavors, booze, boozePrefs, extra)
         .run();
       const ruleId = await myRuleId(db, body.token);
       return json(
-        {
-          token: body.token,
-          person: shapePerson({ id: existing.id, name, dish, onsite, prefs }, ruleId),
-        },
+        { token: body.token, person: shapePerson({ id: existing.id, ...fields }, ruleId) },
         origin
       );
     }
@@ -151,13 +180,14 @@ async function postPerson(db, body, origin) {
   const token = newToken();
   await db
     .prepare(
-      `INSERT INTO people (id, token, name, dish, onsite, prefs, created_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`
+      `INSERT INTO people (id, token, name, dish, onsite, prefs,
+                           hookah, hookah_flavors, booze, booze_prefs, extra, created_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)`
     )
-    .bind(id, token, name, dish, onsite, prefs, Date.now())
+    .bind(id, token, name, dish, onsite, prefs, hookah, hookahFlavors, booze, boozePrefs, extra, Date.now())
     .run();
 
-  return json({ token, person: shapePerson({ id, name, dish, onsite, prefs }, null) }, origin);
+  return json({ token, person: shapePerson({ id, ...fields }, null) }, origin);
 }
 
 // POST /person/remove {token} -> {ok:true}
