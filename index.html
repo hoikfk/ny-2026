@@ -154,7 +154,7 @@
     font:inherit;font-size:16px;line-height:1.5;
     transition:border-color .15s ease,box-shadow .15s ease;
   }
-  input[type=text]::placeholder,textarea::placeholder{color:rgba(198,185,226,.52)}
+  input[type=text]::placeholder,textarea::placeholder{color:rgba(206,194,231,.66)}
   input[type=text]:focus-visible,textarea:focus-visible{
     outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,200,92,.2);
   }
@@ -216,6 +216,11 @@
   .item .body{flex:1;min-width:0}
   .item.stack{display:block}
   .item.stack .who{margin-bottom:var(--s1)}
+  /* На узком экране имя рядом с текстом оставляет тексту ~150px — кладём в столбик. */
+  @media (max-width:519px){
+    .item{display:block}
+    .item .who{margin-bottom:4px}
+  }
   .line{color:var(--muted);overflow-wrap:anywhere;white-space:pre-wrap}
   .line + .line{margin-top:3px}
   .cols{display:grid;gap:var(--s2)}
@@ -330,7 +335,7 @@
     <div class="task">
       <div class="n" aria-hidden="true">4</div>
       <h3>🎬 Презентация года</h3>
-      <p>Расскажи про свой год. В прошлый раз была тема «мой год в числах», а теперь у каждого будет своё <b>тайное правило</b> — случайное условие, которому надо следовать. Зрители его не знают и в конце попробуют угадать.</p>
+      <p>Расскажи про свой год — в прошлый раз темой были числа. Теперь у каждого своё <b>тайное правило</b>: случайное условие, которому надо следовать. Зрители его не знают и угадывают в конце.</p>
     </div>
   </div>
 
