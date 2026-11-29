@@ -151,6 +151,9 @@
     color:var(--gold-lt);background:rgba(255,200,92,.12);
     border:1px solid rgba(255,200,92,.34);
   }
+  .next{display:grid;gap:var(--s2)}
+  .next p{margin:0;text-wrap:pretty}
+
   .money-note{margin:var(--s3) 0 0;padding-top:var(--s3);color:var(--muted);font-size:15px;
               border-top:1px dashed var(--line-soft);text-wrap:pretty}
 
@@ -172,10 +175,12 @@
     outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,200,92,.2);
   }
   input[aria-invalid=true]{border-color:var(--rose)}
-  textarea{min-height:76px;resize:vertical}
+  /* 96px = ровно три строки целиком (3×24 + отступы), а не две с половиной */
+  textarea{min-height:96px;resize:vertical}
   .err{color:var(--rose);font-size:13px;font-weight:600;margin:5px 0 0}
 
-  .grid2{display:grid;gap:var(--s3)}
+  .grid2{display:grid;gap:var(--s3);align-items:start}
+  .grid2 > .f{margin-top:0}            /* в сетке отступ задаёт gap, иначе столбики разъезжаются */
   @media (min-width:520px){ .grid2{grid-template-columns:1fr 1fr;gap:var(--s3)} }
 
   .check{display:flex;align-items:flex-start;gap:11px;margin-top:var(--s3);cursor:pointer;font-size:15px}
@@ -339,7 +344,7 @@
     <div class="task">
       <div class="n" aria-hidden="true">2</div>
       <h3>📝 Хочу / не хочу</h3>
-      <p>Два столбика: что хочешь видеть на столе и чего точно не надо. Смело: «хочу винегрет», «только без изюма».</p>
+      <p>Два столбика: что хочешь видеть на столе и чего точно не надо. Просто перечисли: винегрет — хочу, изюм — ни за что.</p>
     </div>
     <div class="task">
       <div class="n" aria-hidden="true">3</div>
@@ -378,6 +383,12 @@
 
   <h2><span class="em" aria-hidden="true">💨</span> Кальян и напитки</h2>
   <ul class="list" id="funList"></ul>
+
+  <h2><span class="em" aria-hidden="true">📨</span> А что дальше?</h2>
+  <div class="card next">
+    <p>15&nbsp;декабря я соберу все ответы, сведу их в праздничное меню и напишу каждому лично: что покупаешь ты, а что беру на себя я.</p>
+    <p>До этого правь свой ответ сколько хочешь — в меню пойдёт последняя версия.</p>
+  </div>
 
   <footer>
     <span class="big">До встречи под ёлкой!</span>
@@ -629,7 +640,7 @@ function renderForm(){
                                autocomplete:"off" });
   const onsite = el("input", { type:"checkbox" });
   const wants  = el("textarea", { placeholder:"Винегрет, селёдка под шубой, много сыра…" });
-  const avoids = el("textarea", { placeholder:"Без изюма, без грибов, не острое…" });
+  const avoids = el("textarea", { placeholder:"Изюм, грибы, острое…" });
   const hookah = el("input", { type:"checkbox" });
   const hflav  = el("input", { type:"text", placeholder:"Или своими словами…", autocomplete:"off" });
   const drinks = el("input", { type:"text", placeholder:"Вишнёвый сок, компот, кола без сахара…",
